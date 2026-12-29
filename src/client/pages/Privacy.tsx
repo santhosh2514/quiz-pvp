@@ -7,7 +7,7 @@ export function Privacy() {
   return (
     <>
       <main className="page privacy">
-        <div><h1>Privacy</h1><p className="quiet">Updated 29 December 2026</p></div>
+        <div><h1>Privacy</h1><p className="quiet">Updated 30 December 2026</p></div>
         <p>{APP_NAME} is a two-player quiz game. We keep only what the game needs to work. There are no ads and no tracking, and we never sell your information.</p>
 
         <section className="card"><h2>If you play as a guest</h2>
@@ -18,7 +18,7 @@ export function Privacy() {
           <ul>
             <li><b>Name:</b> if you're new here, your first name becomes your starting nickname. You can change it at any time.</li>
             <li><b>ID number:</b> we store it so we can recognise your account when you sign in again.</li>
-            <li><b>Email address:</b> we store it with your account and use it to check who may manage the game. Other players never see it.</li>
+            <li><b>Email address:</b> we store it with your account and use it to check who may manage the game. If you help manage it, the others who do can see your address, and one of them may have added it before you signed in. Other players never see it.</li>
             <li><b>Profile picture:</b> we don't use or store it.</li>
           </ul>
           <p>We use this information only to run your account. We don't use it for advertising or to train AI.</p></section>

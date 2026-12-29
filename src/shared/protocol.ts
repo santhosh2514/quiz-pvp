@@ -104,3 +104,13 @@ export interface AdminQuestion {
   answered_right: number;
   reports: number;
 }
+
+export interface AdminPerson {
+  email: string;
+  /** Missing until they first sign in. */
+  nickname: string | null;
+  avatar: number | null;
+  /** Listed in ADMIN_EMAILS, so always an admin. */
+  owner: boolean;
+  you: boolean;
+}

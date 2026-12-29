@@ -8,6 +8,8 @@ export interface User {
   avatar: number;
   google_sub: string | null;
   email: string | null;
+  /** 1 when their address was added in the admin panel. */
+  listed: number;
 }
 export type App = { Bindings: Env; Variables: { user: User | null } };
 
@@ -16,9 +18,11 @@ const SESSION_MS = 90 * 86_400_000;
 
 export const isLocal = (c: Context<App>) => ["localhost", "127.0.0.1", "[::1]"].includes(new URL(c.req.url).hostname);
 export const devLoginOn = (c: Context<App>) => c.env.DEV_LOGIN === "1" && isLocal(c);
+/** The owners, from the ADMIN_EMAILS secret. They are always admins, and nobody can change that inside the game. */
+export const ownerEmails = (env: Env) => (env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+/** Checked on every request, so adding or removing an admin takes effect at once. Only a Google sign-in counts. */
 export const isAdmin = (env: Env, user: User | null) =>
-  !!user?.email && !!user.google_sub &&
-  (env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).includes(user.email.toLowerCase());
+  !!user?.email && !!user.google_sub && (!!user.listed || ownerEmails(env).includes(user.email.toLowerCase()));
 
 export function randomId(bytes = 16): string {
   return [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -33,7 +37,7 @@ export const loadUser: MiddlewareHandler<App> = async (c, next) => {
   const token = getCookie(c, COOKIE);
   c.set("user", token
     ? await c.env.DB.prepare(
-        "SELECT u.id, u.nickname, u.avatar, u.google_sub, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?",
+        "SELECT u.id, u.nickname, u.avatar, u.google_sub, u.email, EXISTS (SELECT 1 FROM admins a WHERE a.email = lower(u.email)) AS listed FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?",
       ).bind(await hash(token), Date.now()).first<User>()
     : null);
   await next();

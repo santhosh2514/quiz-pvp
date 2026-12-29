@@ -37,7 +37,7 @@ npm run test:e2e    # real matches against the running dev server, about a minut
 3. `npm run db:migrate:remote`, then `npm run db:seed:remote` to add the starter questions, already approved.
 4. `npm run deploy`. The game now works for guests. The steps below add sign-in, leaderboards and the admin panel.
 5. In Google Cloud, create an OAuth client (web application) with the redirect address `https://<your-site>/api/auth/google/callback`.
-6. Run `npx wrangler secret put` for each of `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAILS` (comma-separated Google addresses). Don't set `DEV_LOGIN`.
+6. Run `npx wrangler secret put` for each of `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAILS` (comma-separated Google addresses of the owners, who can add more admins inside the game). Don't set `DEV_LOGIN`.
 7. Sign in and open `/admin` to review, add or import questions. A topic opens once it has 7 approved questions.
 
 ## Where things are
@@ -48,7 +48,7 @@ npm run test:e2e    # real matches against the running dev server, about a minut
 | `src/worker/match.ts` | One live match: clock, answers, rejoining, challenge rooms |
 | `src/worker/lobby.ts` | Matchmaking queues and the bot fallback |
 | `src/worker/results.ts` | Question picking and saving results |
-| `src/worker/admin.ts` | Admin panel API |
+| `src/worker/admin.ts`, `admins.ts` | Admin panel API, and who may use it |
 | `src/client/pages/` | Game screens |
 | `src/client/posters/art/`, `faces/` | The nine film pictures, and the avatar faces cut from them |
 | `src/client/posters/index.tsx` | Which topic uses which picture, their colours and unlock order |

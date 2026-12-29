@@ -53,7 +53,9 @@ The same-opponent limit stops two friends trading wins to climb the board. Frien
 
 ## 6. Admin panel
 
-- Access is limited to a short list of approved Google accounts, checked on the server.
+- Only admins can open it. The server checks this on every request, so a removed admin loses access straight away.
+- The **Admins** page lists the admins, and any admin can add or remove others by Google email address. Someone can be added before they first sign in.
+- The owner is set outside the game (`ADMIN_EMAILS`) and can't be removed. Admins can't remove themselves.
 - Add, edit, disable and search questions, with filters for topic, difficulty and status.
 - Bulk import by pasting or uploading CSV or JSON, such as questions generated in an AI tool. The panel provides a prompt to copy that produces the right format.
 - Import checks: exactly 4 different options, one correct answer, length limits, and a warning for likely duplicates.

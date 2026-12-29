@@ -2,19 +2,29 @@ import { type FormEvent, useState } from "react";
 import type { AdminQuestion, QuestionStatus } from "../../shared/protocol";
 import { type ImportRow, MAX_OPTION, MAX_QUESTION } from "../../shared/questions";
 import { api, Link, Message, Notice, SignIn, useLoad, useShared } from "../lib";
+import { Admins } from "./Admins";
 import "./admin.css";
 
 const LEVELS = ["", "Easy", "Medium", "Hard"];
 const TARGET = 200;
 
-export default function Admin() {
+export default function Admin({ page }: { page: string }) {
   const { me } = useShared();
   if (!me.user || me.user.guest) return <Message title="Admin sign-in"><p>Use an account on the admin list.</p><SignIn next="/admin" /></Message>;
   if (!me.user.admin) return <Message title="Admins only"><p>This account isn't on the admin list.</p><Link to="/" className="button">Back to the game</Link></Message>;
-  return <Panel />;
+  return (
+    <div className="admin">
+      <header>
+        <h1>Admin</h1>
+        <nav><Link to="/admin" aria-current={page !== "admins" ? "page" : undefined}>Questions</Link><Link to="/admin/admins" aria-current={page === "admins" ? "page" : undefined}>Admins</Link></nav>
+        <Link to="/" className="back">Back to the game</Link>
+      </header>
+      {page === "admins" ? <Admins /> : <Questions />}
+    </div>
+  );
 }
 
-function Panel() {
+function Questions() {
   const [view, setView] = useState<"list" | "import">("list");
   const [editing, setEditing] = useState<AdminQuestion | "new" | null>(null);
   const [filters, setFilters] = useState({ topic: "", status: "", difficulty: "", q: "", reported: "" });
@@ -33,14 +43,12 @@ function Panel() {
     try { await api("/admin/status", { body: { ids, status } }); setError(""); reload(); } catch (e) { setError((e as Error).message); }
   }
   return (
-    <div className="admin">
-      <header>
-        <h1>Questions</h1>
+    <>
+      <div className="actions">
         <button className={view === "list" ? "on" : ""} onClick={() => setView("list")}>Review</button>
         <button className={view === "import" ? "on" : ""} onClick={() => setView("import")}>Import</button>
         <button className="primary" onClick={() => setEditing("new")}>Add question</button>
-        <Link to="/">Back to the game</Link>
-      </header>
+      </div>
       <section className="counts">
         {topics.map((t) => (
           <button key={t.id} className={`topic-${t.id}`} onClick={() => { setView("list"); setFilters({ ...filters, topic: t.id, status: "draft" }); setPage(0); }}>
@@ -90,7 +98,7 @@ function Panel() {
         </>
       )}
       {editing && <Editor key={editing === "new" ? "new" : editing.id} question={editing === "new" ? null : editing} topics={topics} close={() => setEditing(null)} saved={() => { setEditing(null); reload(); }} />}
-    </div>
+    </>
   );
 }
 

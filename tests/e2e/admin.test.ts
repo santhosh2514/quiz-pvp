@@ -11,6 +11,42 @@ test("only admins get in, and requests from other sites are refused", async () =
   expect((await guest.api("/api/challenges", { topic: "music" }, "POST", "https://evil.example")).status).toBe(403);
 });
 
+test("admins can add and remove admins, and the owner can't be removed", async () => {
+  const stamp = Date.now(), email = `helper-${stamp}@example.test`;
+  const owner = await new Player("Owner").signIn("admin@example.test");
+  const list = async (as = owner) => (await as.api("/api/admin/admins")).data as { email: string; nickname: string | null; owner: boolean }[];
+  const guest = await Player.guest("Sneaky");
+  const helper = await new Player("Helper").signIn(email);
+
+  // Neither guests nor ordinary players can see the list or add themselves.
+  for (const p of [guest, helper]) {
+    expect((await p.api("/api/admin/admins")).status).toBe(403);
+    expect((await p.api("/api/admin/admins", { email })).status).toBe(403);
+  }
+  expect((await owner.api("/api/admin/admins", { email: "not an address" })).status).toBe(400);
+  expect((await owner.api("/api/admin/admins", { email: "Admin@Example.test" })).status).toBe(409);
+
+  expect((await owner.api("/api/admin/admins", { email: ` ${email.toUpperCase()} ` })).status).toBe(200);
+  expect((await owner.api("/api/admin/admins", { email })).status).toBe(409);
+  expect((await helper.api("/api/me")).data.user.admin).toBe(true); // no need to sign in again
+  expect((await helper.api("/api/admin/questions")).status).toBe(200);
+  expect((await list(helper)).find((a) => a.email === email)).toMatchObject({ owner: false, you: true });
+  expect((await list())[0]).toMatchObject({ email: "admin@example.test", owner: true, you: true });
+
+  // Someone who has never signed in can be added first.
+  const later = `later-${stamp}@example.test`;
+  expect((await helper.api("/api/admin/admins", { email: later })).status).toBe(200);
+  expect((await list()).find((a) => a.email === later)!.nickname).toBeNull();
+  const newcomer = await new Player("Later").signIn(later);
+  expect((await newcomer.api("/api/me")).data.user.admin).toBe(true);
+
+  expect((await helper.api("/api/admin/admins", { email: "admin@example.test" }, "DELETE")).status).toBe(400);
+  expect((await helper.api("/api/admin/admins", { email }, "DELETE")).status).toBe(400);
+  for (const gone of [email, later]) expect((await owner.api("/api/admin/admins", { email: gone }, "DELETE")).status).toBe(200);
+  expect((await helper.api("/api/admin/questions")).status).toBe(403);
+  expect((await newcomer.api("/api/me")).data.user.admin).toBe(false);
+});
+
 test("import checks, drafts, editing, approval and reports", async () => {
   const admin = await new Player("Admin").signIn("admin@example.test");
   const tag = `zz${Date.now()}`;

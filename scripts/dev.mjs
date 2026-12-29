@@ -7,8 +7,9 @@ mkdirSync("dist", { recursive: true }); // Wrangler insists that the built pages
 // Windows can't open the local database in very deep folders. STATE_DIR moves it somewhere shorter.
 const state = process.env.STATE_DIR ? ["--persist-to", process.env.STATE_DIR] : [];
 const run = (file, ...args) => spawn(process.execPath, [file, ...args], { stdio: ["ignore", "inherit", "inherit"] });
+// Without --host, Wrangler acts as the live address in wrangler.jsonc, which turns the test sign-in off.
 const children = [
-  run("node_modules/wrangler/bin/wrangler.js", "dev", "--port", "8787", "--show-interactive-dev-session=false", ...state),
+  run("node_modules/wrangler/bin/wrangler.js", "dev", "--port", "8787", "--host", "localhost:5173", "--show-interactive-dev-session=false", ...state),
   run("node_modules/vite/bin/vite.js"),
 ];
 const stop = () => { for (const child of children) child.kill(); };

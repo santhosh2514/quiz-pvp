@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { normalise, parseImport, toQuestion, validateQuestion } from "../shared/questions";
+import { admins } from "./admins";
 import { type App, isAdmin } from "./users";
 
 export const admin = new Hono<App>();
@@ -10,6 +11,8 @@ admin.use(async (c, next) => {
   if (!isAdmin(c.env, c.get("user"))) return c.json({ error: "Admins only" }, 403);
   await next();
 });
+
+admin.route("/admins", admins);
 
 const topicIds = async (db: D1Database) =>
   (await db.prepare("SELECT id FROM topics ORDER BY sort").all<{ id: string }>()).results.map((t) => t.id);

@@ -31,7 +31,7 @@ function Screen() {
     case "ranks": return <Paper><Ranks board={id || "overall"} /></Paper>;
     case "me": return <NeedsPlayer><Paper><Profile /></Paper></NeedsPlayer>;
     case "privacy": return <Paper><Privacy /></Paper>;
-    case "admin": return <Suspense><Admin /></Suspense>;
+    case "admin": return <Suspense><Admin page={id} /></Suspense>;
     default: return <Message title="There's nothing here" poster="couple"><Link to="/" className="button">Go to topics</Link></Message>;
   }
 }
