@@ -1,0 +1,40 @@
+.admin { padding: 20px clamp(16px, 4vw, 48px) 60px; display: grid; gap: 18px; background: var(--page); min-height: 100dvh; align-content: start; }
+.admin header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.admin header h1 { margin-right: 12px; }
+.admin header a { margin-left: auto; }
+.admin button { min-height: 40px; padding: 0 14px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+.admin button:disabled { opacity: .5; }
+.admin button.on, .admin button.primary { background: var(--ink); color: #fff; }
+.admin select, .admin textarea { min-height: 44px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 8px; background: #fff; }
+.admin input:not([type="checkbox"], [type="radio"], [type="file"]) { min-height: 44px; border-radius: 8px; }
+.admin label { font-weight: 500; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.counts button { background: var(--topic); color: var(--on); box-shadow: none; padding: 14px 16px; border-radius: 12px; display: grid; gap: 6px; text-align: left; font-weight: 500; }
+.counts b { font-size: 1.15rem; }
+.counts .meter { display: block; }
+.filters, .bulk, .admin .actions, .pager { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filters input[type="search"] { flex: 1 1 260px; }
+.questions { display: grid; gap: 8px; }
+.questions > li { display: grid; grid-template-columns: 24px 1fr auto; gap: 14px; padding: 16px; background: #fff; border-radius: 12px; align-items: start; }
+.questions > li > input { margin-top: 4px; width: 18px; height: 18px; }
+.questions ol { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0; }
+.questions .right { color: var(--right); font-weight: 700; }
+.questions p { color: var(--ink-2); font-size: .92rem; }
+.tag { text-transform: capitalize; font-weight: 700; color: var(--ink); }
+.tag.approved { color: var(--right); } .tag.disabled { color: var(--wrong); }
+.questions .reported { color: var(--wrong); margin-top: 8px; }
+.import { display: grid; gap: 14px; max-width: 1000px; }
+.import > label, .admin dialog label { display: grid; gap: 6px; }
+.import textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+.import table { border-collapse: collapse; width: 100%; background: #fff; }
+.import th, .import td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.import .bad td:last-child { color: var(--wrong); font-weight: 600; } .import .dupe td:last-child { color: #8a5a00; font-weight: 600; }
+.admin dialog { margin: auto; width: min(560px, calc(100vw - 24px)); border: 0; border-radius: 16px; padding: 24px; color: var(--ink); }
+.admin dialog::backdrop { background: rgb(18 10 38 / .6); }
+.admin dialog form { display: grid; gap: 16px; }
+.admin fieldset { border: 0; padding: 0; display: grid; gap: 8px; }
+.admin legend { margin-bottom: 8px; font-weight: 500; }
+.admin fieldset div { display: flex; gap: 10px; align-items: center; }
+.admin fieldset input[type="radio"] { width: 20px; height: 20px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .questions > li { grid-template-columns: 24px 1fr; } .questions .actions { grid-column: 2; } }

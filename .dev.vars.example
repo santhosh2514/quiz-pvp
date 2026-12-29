@@ -1,0 +1,8 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+# Google sign-in (leave empty to hide the button)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Comma-separated Google addresses that may open /admin
+ADMIN_EMAILS=admin@example.test
+# "1" enables a password-free test sign-in. It only works on localhost.
+DEV_LOGIN=1

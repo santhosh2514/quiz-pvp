@@ -1,0 +1,53 @@
+# Tiebreak (working title)
+
+A mobile-first, two-player live quiz. Seven questions, ten seconds each, faster answers score more. See [SPEC.md](SPEC.md) for the rules and decisions.
+
+Runs on Cloudflare's free plan: Workers, Durable Objects for matchmaking and live matches, and D1 for the database. The pages are React and Vite.
+
+## Run it locally
+
+Needs Node 24 or newer.
+
+```sh
+npm install
+cp .dev.vars.example .dev.vars
+npm run db:migrate:local
+npm run db:seed:local
+npm run dev
+```
+
+Open http://localhost:5173. To play yourself, open a second window in private browsing and pick the same topic within 10 seconds.
+
+For the admin panel, open http://localhost:5173/admin and use the test sign-in with `admin@example.test`. The test sign-in only works on localhost with `DEV_LOGIN=1`.
+
+If Windows reports an internal error from the database, the folder path is probably too long. Use a shorter folder, or set `STATE_DIR=C:/some/short/folder` in `.env.local` for `npm run dev`. The two `db:` commands then need the same folder: pass `-- --persist-to C:/some/short/folder` to the migrate command, and set `STATE_DIR` in the shell for the seed command.
+
+## Checks
+
+```sh
+npm run typecheck
+npm test            # rules and question import
+npm run test:e2e    # real matches against the running dev server, about a minute
+```
+
+## Put it online
+
+1. `npx wrangler login`
+2. `npx wrangler d1 create quiz-pvp`, then copy the printed `database_id` into `wrangler.jsonc`.
+3. `npm run db:migrate:remote`
+4. In Google Cloud, create an OAuth client (web application) with the redirect address `https://<your-site>/api/auth/google/callback`.
+5. Run `npx wrangler secret put` for each of `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAILS` (comma-separated Google addresses). Don't set `DEV_LOGIN`.
+6. `npm run deploy`
+7. Sign in, open `/admin`, import `seed/starter-questions.json`, then review and approve the questions. A topic opens once it has 7 approved questions.
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `src/shared/rules.ts` | Scoring, limits, levels, titles, bot skill, app name |
+| `src/worker/match.ts` | One live match: clock, answers, rejoining, challenge rooms |
+| `src/worker/lobby.ts` | Matchmaking queues and the bot fallback |
+| `src/worker/results.ts` | Question picking and saving results |
+| `src/worker/admin.ts` | Admin panel API |
+| `src/client/` | Game screens and admin panel |
+| `migrations/` | Database tables |
