@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "quiz-pvp",
+  "name": "cinebattle",
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
@@ -16,8 +16,8 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby", "Match"] }],
   "d1_databases": [
-    // Replace database_id with the one printed by: npx wrangler d1 create quiz-pvp
-    { "binding": "DB", "database_name": "quiz-pvp", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    // database_id is the live database (made with: npx wrangler d1 create cinebattle). preview_database_id names the local one.
+    { "binding": "DB", "database_name": "cinebattle", "database_id": "2337bc14-dc67-4cb3-b2f4-ff1e04b01be8", "preview_database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
   "observability": { "enabled": true }
 }

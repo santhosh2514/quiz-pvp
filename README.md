@@ -33,12 +33,12 @@ npm run test:e2e    # real matches against the running dev server, about a minut
 ## Put it online
 
 1. `npx wrangler login`
-2. `npx wrangler d1 create quiz-pvp`, then copy the printed `database_id` into `wrangler.jsonc`.
-3. `npm run db:migrate:remote`
-4. In Google Cloud, create an OAuth client (web application) with the redirect address `https://<your-site>/api/auth/google/callback`.
-5. Run `npx wrangler secret put` for each of `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAILS` (comma-separated Google addresses). Don't set `DEV_LOGIN`.
-6. `npm run deploy`
-7. Sign in, open `/admin`, import `seed/starter-questions.json`, then review and approve the questions. A topic opens once it has 7 approved questions.
+2. `npx wrangler d1 create cinebattle`, then copy the printed `database_id` into `wrangler.jsonc`.
+3. `npm run db:migrate:remote`, then `npm run db:seed:remote` to add the starter questions, already approved.
+4. `npm run deploy`. The game now works for guests. The steps below add sign-in, leaderboards and the admin panel.
+5. In Google Cloud, create an OAuth client (web application) with the redirect address `https://<your-site>/api/auth/google/callback`.
+6. Run `npx wrangler secret put` for each of `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAILS` (comma-separated Google addresses). Don't set `DEV_LOGIN`.
+7. Sign in and open `/admin` to review, add or import questions. A topic opens once it has 7 approved questions.
 
 ## Where things are
 

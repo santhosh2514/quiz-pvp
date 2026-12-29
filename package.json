@@ -11,8 +11,9 @@
     "test": "vitest run --dir tests/unit",
     "test:e2e": "vitest run --dir tests/e2e --testTimeout 90000 --hookTimeout 60000",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "db:seed:local": "node scripts/seed-local.mjs",
+    "db:seed:local": "node scripts/seed.mjs",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:seed:remote": "node scripts/seed.mjs --remote",
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
