@@ -36,6 +36,26 @@ function Screen() {
   }
 }
 
+/** Opens the loading screen once its title has landed and the first pictures are in. A match in play isn't kept waiting. */
+async function raiseCurtain() {
+  const boot = document.getElementById("boot");
+  if (!boot || boot.classList.contains("done")) return;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  if (!location.pathname.startsWith("/m/")) {
+    const pictures = [...document.querySelectorAll<HTMLImageElement>("main img")].slice(0, 6).map((img) => img.decode().catch(() => {}));
+    const landed = Promise.all(boot.querySelector(".word")!.getAnimations().map((a) => a.finished));
+    await Promise.race([Promise.all([landed.then(() => wait(250)), document.fonts.ready, ...pictures]), wait(1800)]);
+    // Drawing the page for the first time can stall a slow phone. Let that pass before anything moves.
+    // A hidden tab draws no frames at all, so never wait on one for long.
+    const frame = () => Promise.race([new Promise((resolve) => requestAnimationFrame(resolve)), wait(250)]).then(() => performance.now());
+    const giveUp = performance.now() + 700;
+    for (let calm = 0, last = await frame(); calm < 4 && last < giveUp;) { const now = await frame(); calm = now - last < 28 ? calm + 1 : 0; last = now; }
+  }
+  boot.classList.add("go", "done");
+  await wait(600);
+  boot.remove();
+}
+
 function App() {
   const [shared, setShared] = useState<{ me: Me; topics: TopicInfo[] } | null>(null);
   const [error, setError] = useState("");
@@ -47,11 +67,13 @@ function App() {
     } catch (e) { setError((e as Error).message); }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
+  const ready = !!shared || !!error;
+  useEffect(() => { if (ready) void raiseCurtain(); }, [ready]);
 
   if (error && !shared) {
     return <Message title="We'll be right back"><p>{error}</p><button className="button" onClick={refresh}>Try again</button></Message>;
   }
-  if (!shared) return <div className="boot"><img src="/icon.svg" alt="Loading" /></div>;
+  if (!shared) return null; // The loading screen in index.html covers this.
   if (new URLSearchParams(location.search).has("signin")) {
     return <Message title="Sign-in didn't finish"><p>Nothing was changed. You can try again or keep playing as a guest.</p>
       <button className="button" onClick={() => { go("/me", true); setShared({ ...shared }); }}>Continue</button></Message>;
