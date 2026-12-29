@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
-import { BOT_AFTER_MS } from "../shared/rules";
-import type { ServerMessage } from "../shared/protocol";
+import { BOT_AFTER_MS, BOT_OFFER_MS } from "../shared/rules";
+import type { QueueMessage, ServerMessage } from "../shared/protocol";
 import type { MatchPlayer } from "./match";
 import { randomId } from "./users";
 
@@ -30,7 +30,16 @@ export class Lobby extends DurableObject<Env> {
     await this.schedule();
   }
 
-  webSocketMessage() {}
+  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
+    let message: QueueMessage;
+    try { message = JSON.parse(String(raw)); } catch { return; }
+    if (message?.type !== "bot") return;
+    // A second of slack, because the player's clock starts when the connection opens.
+    const me = this.waiting().find((w) => w.ws === ws);
+    if (!me || Date.now() < me.info.since + BOT_OFFER_MS - 1_000) return;
+    await this.start(me.info.topicId, [ws]);
+    await this.schedule();
+  }
   webSocketClose(ws: WebSocket) { ws.close(); }
 
   private waiting() {

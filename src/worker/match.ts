@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import {
-  ABANDON_MS, INTRO_MS, planBot, pointsFor, QUESTION_MS, REVEAL_MS, ROOM_MS, ROUNDS, titleFor,
+  ABANDON_MS, INTRO_MS, planBot, pointsFor, QUESTION_MS, REVEAL_MS, ROOM_MS, ROUNDS, SPLASH_MS, titleFor,
 } from "../shared/rules";
 import type { ChallengeInfo, ClientMessage, MatchView, Mode, Pair, Phase, SeatResult, ServerMessage } from "../shared/protocol";
 import { levelOf, pickQuestions, saveMatch, type StoredQuestion } from "./results";
@@ -162,6 +162,7 @@ export class Match extends DurableObject<Env> {
       if (s.players.length < 2 && s.mode === "friend") return this.end("expired");
       return this.sockets().length ? this.start() : this.end("abandoned");
     }
+    if (!this.sockets().length) s.emptySince ??= now; // a server restart drops everyone without a close event
     if (s.emptySince !== null && now - s.emptySince >= ABANDON_MS) return this.end("abandoned");
 
     if (s.phase === "intro") return this.ask(0);
@@ -238,7 +239,7 @@ export class Match extends DurableObject<Env> {
     for (const seat of [0, 1] as const) s.answers[seat][s.round] ??= null;
     s.bot = null;
     s.phase = "reveal";
-    s.endsAt = Date.now() + REVEAL_MS;
+    s.endsAt = Date.now() + REVEAL_MS + (s.round + 1 < ROUNDS ? SPLASH_MS : 0);
     await this.save();
     this.broadcast();
   }
@@ -321,10 +322,22 @@ export class Match extends DurableObject<Env> {
     scores[you] = this.score(you);
     scores[them] = this.score(them, s.phase === "question" ? s.round : ROUNDS);
 
+    const started = !["waiting", "intro"].includes(s.phase);
+    const marked = (seat: 0 | 1, current: boolean) => s.questions.slice(0, started ? s.round + (current ? 1 : 0) : 0)
+      .map((q, r) => s.answers[seat][r]?.pick === q.correct);
+    const settled = s.phase !== "question";
+    const marks: Pair<boolean[]> = [[], []];
+    marks[you] = marked(you, settled || !!mine);
+    marks[them] = marked(them, settled);
+    const gains: Pair<number | null> = [null, null];
+    if (mine || closed) gains[you] = mine?.points ?? 0;
+    if (closed) gains[them] = theirs?.points ?? 0;
+
     return {
       id: s.id, mode: s.mode, topicId: s.topicId, phase: s.phase, you, players: [player(0), player(1)], scores,
       round: s.round, remainingMs: Math.max(0, s.endsAt - Date.now()),
       question: question && { text: question.text, options: question.options, topicId: question.topicId },
+      marks, gains,
       yourPick: mine?.pick ?? null,
       opponentAnswered: !!theirs,
       correct: question && (mine || closed) ? question.correct : null,

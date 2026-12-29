@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import {
-  cleanNickname, dayStart, leaderboardPoints, levelFor, planBot, pointsFor, titleFor, weekEnd, weekKey, xpAtLevel, xpFor,
+  cleanNickname, dayStart, dayStreak, leaderboardPoints, levelFor, planBot, pointsFor, titleFor, weekEnd, weekKey, xpAtLevel, xpFor,
 } from "../../src/shared/rules";
 
 test("scoring rewards speed, and the last round is worth double", () => {
@@ -49,6 +49,13 @@ test("bots stay beatable and answer in time", () => {
     expect(accuracy).toBeLessThan(0.95);
     expect(plans.every((p) => p.delayMs >= 2_000 && p.delayMs < 8_000 && p.pick >= 0 && p.pick < 4)).toBe(true);
   }
+});
+
+test("day streaks survive until the end of the next day", () => {
+  expect(dayStreak([], 100)).toBe(0);
+  expect(dayStreak([100, 99, 98, 96], 100)).toBe(3);
+  expect(dayStreak([99, 98], 100)).toBe(2);
+  expect(dayStreak([98, 97], 100)).toBe(0);
 });
 
 test("nicknames", () => {

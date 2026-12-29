@@ -1,5 +1,8 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import type { Me, ServerMessage, TopicInfo } from "../shared/protocol";
+import { calm } from "./fx";
+import { type PosterName, Scene } from "./posters";
 
 // ---- Server ----
 
@@ -86,10 +89,18 @@ const subscribe = (notify: () => void) => {
 };
 export const usePath = () => useSyncExternalStore(subscribe, () => location.pathname);
 
+const depth = (path: string) => (["/", "/ranks", "/me"].includes(path) || path.startsWith("/ranks/") ? 0 : path.startsWith("/t/") ? 1 : 2);
+
+/** Moves to another screen with a page turn, or with a clapperboard when a match begins. */
 export function go(path: string, replace = false) {
+  const kind = path.startsWith("/m/") ? "clap" : depth(path) < depth(location.pathname) ? "back" : depth(path) > depth(location.pathname) ? "deeper" : "side";
   history[replace ? "replaceState" : "pushState"](null, "", path);
-  dispatchEvent(new PopStateEvent("popstate"));
-  scrollTo(0, 0);
+  const show = () => { dispatchEvent(new PopStateEvent("popstate")); scrollTo(0, 0); };
+  if (!document.startViewTransition || document.hidden || calm()) return show();
+  document.documentElement.dataset.move = kind;
+  const turn = document.startViewTransition(() => flushSync(show));
+  // A second tap mid-turn skips the first animation, which rejects these; the screen itself has still changed.
+  for (const promise of [turn.ready, turn.finished, turn.updateCallbackDone]) promise.catch(() => {});
 }
 
 export function Link({ to, children, ...rest }: { to: string; children: ReactNode; className?: string; "aria-label"?: string; "aria-current"?: "page"; style?: React.CSSProperties }) {
@@ -97,38 +108,8 @@ export function Link({ to, children, ...rest }: { to: string; children: ReactNod
     <a {...rest} href={to} onClick={(e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       e.preventDefault();
-      go(to);
+      if (to !== location.pathname) go(to);
     }}>{children}</a>
-  );
-}
-
-// ---- Pictures ----
-
-const ICONS: Record<string, ReactNode> = {
-  movies: <><path d="M8 26h48v28H8z" /><path d="m7 21 45-13 2.500 8.500-45 13z" /><path className="cut" d="m17 18 7 7M29 14.500l7 7M41 11l7 7M26 34l14 7-14 7z" /></>,
-  cricket: <><path d="M44 6 50 12 41 21 46 26 22 54Q14 60 8 54 4 48 10 40L35 15 38 18Z" /><circle cx="50" cy="46" r="9" /><path className="cut" d="M45 40q5 6 9 12" /></>,
-  music: <><path d="M22 12 54 6v36h-6V19l-20 4v25h-6z" /><ellipse cx="19" cy="49" rx="10" ry="8" /><ellipse cx="45" cy="43" rx="10" ry="8" /></>,
-  random: <><rect x="9" y="9" width="46" height="46" rx="10" /><g className="cut dot"><circle cx="22" cy="22" r="4.500" /><circle cx="42" cy="22" r="4.500" /><circle cx="32" cy="32" r="4.500" /><circle cx="22" cy="42" r="4.500" /><circle cx="42" cy="42" r="4.500" /></g></>,
-};
-export const TopicIcon = ({ id }: { id: string }) => <svg className="topic-icon" viewBox="0 0 64 64" aria-hidden>{ICONS[id] ?? ICONS.random}</svg>;
-
-const FACE_COLOURS = ["#ff7a59", "#ffc531", "#39c98a", "#35b5e5", "#8f6bff", "#f56bb0", "#9bd13c", "#ff9f43"];
-const EYES = [
-  <><circle cx="22" cy="28" r="4" /><circle cx="42" cy="28" r="4" /></>,
-  <><path d="M17 30q5-8 10 0M37 30q5-8 10 0" className="line" /></>,
-  <><rect x="15" y="22" width="14" height="10" rx="4" /><rect x="35" y="22" width="14" height="10" rx="4" /><path d="M29 26h6" className="line" /></>,
-  <><circle cx="22" cy="28" r="4" /><path d="M37 28h10" className="line" /></>,
-];
-const MOUTHS = [
-  <path d="M22 42q10 10 20 0" className="line" />, <path d="M22 40h20q-2 11-10 11t-10-11z" />,
-  <path d="M25 45h14" className="line" />, <circle cx="32" cy="45" r="4.500" />,
-];
-export function Avatar({ n, bot }: { n: number; bot?: boolean }) {
-  return (
-    <svg className="avatar" viewBox="0 0 64 64" aria-hidden>
-      <rect width="64" height="64" rx={bot ? 10 : 32} fill={bot ? "#c9c4da" : FACE_COLOURS[n % 8]} />
-      {EYES[bot ? 2 : (n >> 3) % 4]}{MOUTHS[bot ? 2 : (n >> 5) % 4]}
-    </svg>
   );
 }
 
@@ -136,9 +117,15 @@ export function Avatar({ n, bot }: { n: number; bot?: boolean }) {
 
 export const Notice = ({ children }: { children: ReactNode }) => <p className="notice" role="alert">{children}</p>;
 
-export function Message({ title, children }: { title: string; children?: ReactNode }) {
-  return <main className="message"><h1>{title}</h1>{children}</main>;
+/** A full screen with one thing to say, set like a poster. */
+export function Message({ title, poster = "villager", children }: { title: string; poster?: PosterName; children?: ReactNode }) {
+  return <main className="message"><Print name={poster} live /><h1>{title}</h1>{children}</main>;
 }
+
+/** Artwork on its paper border. */
+export const Print = ({ name, live, children }: { name: PosterName; live?: boolean; children?: ReactNode }) => (
+  <div className="print"><Scene name={name} live={live} />{children}</div>
+);
 
 export function SignIn({ next = "/" }: { next?: string }) {
   const { me, refresh } = useShared();

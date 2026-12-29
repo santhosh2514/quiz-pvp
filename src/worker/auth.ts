@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { cleanNickname } from "../shared/rules";
+import { cleanNickname, isAvatar } from "../shared/rules";
 import { type App, createUser, devLoginOn, endSession, isAdmin, isLocal, randomId, signIn, startSession } from "./users";
 
 export const auth = new Hono<App>();
@@ -21,18 +21,21 @@ auth.get("/me", (c) => {
 
 auth.post("/guest", async (c) => {
   if (c.get("user")) return c.json({ error: "You already have a player" }, 409);
-  const nickname = cleanNickname((await c.req.json<{ nickname?: unknown }>().catch(() => null))?.nickname);
+  const body = await c.req.json<{ nickname?: unknown; avatar?: unknown }>().catch(() => null);
+  const nickname = cleanNickname(body?.nickname);
   if (!nickname) return c.json({ error: "Use 2 to 16 characters for your nickname" }, 400);
-  await startSession(c, await createUser(c.env, nickname));
+  await startSession(c, await createUser(c.env, nickname, undefined, isAvatar(body?.avatar) ? body.avatar : undefined));
   return c.json({ ok: true });
 });
 
 auth.patch("/me", async (c) => {
   const user = c.get("user");
   if (!user) return c.json({ error: "Choose a nickname first" }, 401);
-  const nickname = cleanNickname((await c.req.json<{ nickname?: unknown }>().catch(() => null))?.nickname);
+  const body = await c.req.json<{ nickname?: unknown; avatar?: unknown }>().catch(() => null);
+  const nickname = cleanNickname(body?.nickname);
   if (!nickname) return c.json({ error: "Use 2 to 16 characters for your nickname" }, 400);
-  await c.env.DB.prepare("UPDATE users SET nickname = ? WHERE id = ?").bind(nickname, user.id).run();
+  await c.env.DB.prepare("UPDATE users SET nickname = ?, avatar = ? WHERE id = ?")
+    .bind(nickname, isAvatar(body?.avatar) ? body.avatar : user.avatar, user.id).run();
   return c.json({ ok: true });
 });
 

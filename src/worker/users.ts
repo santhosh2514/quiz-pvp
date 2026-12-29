@@ -1,4 +1,5 @@
 import type { Context, MiddlewareHandler } from "hono";
+import { AVATARS } from "../shared/rules";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 
 export interface User {
@@ -51,10 +52,10 @@ export async function endSession(c: Context<App>) {
   deleteCookie(c, COOKIE, { path: "/" });
 }
 
-export async function createUser(env: Env, nickname: string, google?: { sub: string; email: string }): Promise<string> {
+export async function createUser(env: Env, nickname: string, google?: { sub: string; email: string }, avatar?: number): Promise<string> {
   const id = randomId();
   await env.DB.prepare("INSERT INTO users (id, nickname, avatar, google_sub, email, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(id, nickname, Math.floor(Math.random() * 1000), google?.sub ?? null, google?.email ?? null, Date.now()).run();
+    .bind(id, nickname, avatar ?? Math.floor(Math.random() * AVATARS), google?.sub ?? null, google?.email ?? null, Date.now()).run();
   return id;
 }
 

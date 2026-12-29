@@ -35,9 +35,11 @@ export class Player {
     return new WebSocket(ORIGIN.replace("http", "ws") + path, { headers: { cookie: this.cookie, origin: ORIGIN } } as never);
   }
 
-  queue(topic: string): Promise<string> {
+  /** Waits for an opponent. With `botAt`, asks for a bot after that many milliseconds. */
+  queue(topic: string, botAt?: number): Promise<string> {
     return new Promise((resolve, reject) => {
       const ws = this.socket(`/ws/queue/${topic}`);
+      if (botAt !== undefined) ws.onopen = () => setTimeout(() => ws.send('{"type":"bot"}'), botAt);
       ws.onmessage = (e) => {
         const m: ServerMessage = JSON.parse(e.data);
         if (m.type === "matched") resolve(m.matchId);

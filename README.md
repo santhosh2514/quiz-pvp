@@ -1,4 +1,4 @@
-# Tiebreak (working title)
+# CineBattle (working title)
 
 A mobile-first, two-player live quiz. Seven questions, ten seconds each, faster answers score more. See [SPEC.md](SPEC.md) for the rules and decisions.
 
@@ -16,7 +16,7 @@ npm run db:seed:local
 npm run dev
 ```
 
-Open http://localhost:5173. To play yourself, open a second window in private browsing and pick the same topic within 10 seconds.
+Open http://localhost:5173. To play yourself, open a second window in private browsing and pick the same topic within 60 seconds. After 30 seconds you can ask for a bot instead.
 
 For the admin panel, open http://localhost:5173/admin and use the test sign-in with `admin@example.test`. The test sign-in only works on localhost with `DEV_LOGIN=1`.
 
@@ -49,5 +49,13 @@ npm run test:e2e    # real matches against the running dev server, about a minut
 | `src/worker/lobby.ts` | Matchmaking queues and the bot fallback |
 | `src/worker/results.ts` | Question picking and saving results |
 | `src/worker/admin.ts` | Admin panel API |
-| `src/client/` | Game screens and admin panel |
+| `src/client/pages/` | Game screens |
+| `src/client/posters/art/`, `faces/` | The nine film pictures, and the avatar faces cut from them |
+| `src/client/posters/index.tsx` | Which topic uses which picture, their colours and unlock order |
+| `src/client/posters/cricket.tsx`, `random.tsx` | The scenes for Cricket and Random, which have no film pictures |
+| `src/client/avatars.tsx` | Player avatars and the versus screen |
+| `src/client/sound.ts` | Sound effects (made in code, no audio files) and vibration |
+| `src/client/fx.ts` | Confetti and counting numbers |
+| `src/client/styles.css` | Colours, layout and all motion |
+| `src/client/admin/` | Admin panel |
 | `migrations/` | Database tables |

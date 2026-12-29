@@ -42,7 +42,10 @@ test("import checks, drafts, editing, approval and reports", async () => {
 
 test("signing in keeps a guest's nickname and player", async () => {
   const p = await Player.guest("Keeper");
+  expect((await p.api("/api/me", { nickname: "Keeper", avatar: 321 }, "PATCH")).status).toBe(200);
+  await p.api("/api/me", { nickname: "Keeper", avatar: 5000 }, "PATCH"); // out of range, so ignored
   const before = (await p.api("/api/me")).data.user;
+  expect(before.avatar).toBe(321);
   const email = `keeper-${Date.now()}@example.test`;
   await p.signIn(email);
   const after = (await p.api("/api/me")).data.user;

@@ -21,6 +21,7 @@ test("two players are paired, one drops and rejoins, and the scores add up", asy
   expect(endA.review).toEqual(endB.review);
   expect(new Set(endA.review!.map((q) => q.id)).size).toBe(7);
   expect(endA.scores).toEqual(endB.scores);
+  expect(endA.marks).toEqual([0, 1].map((seat) => endA.review!.map((q) => q.picks[seat] === q.correct)));
   expect(endA.result!.guest).toBe(true);
   expect(endA.result!.points).toBe(0);
   const bonus = { win: 100, draw: 50, loss: 0 }[endA.result!.outcome];
@@ -28,7 +29,10 @@ test("two players are paired, one drops and rejoins, and the scores add up", asy
 
   for (const s of [...seatA.states, ...seatB.states]) {
     if (s.phase === "question" && s.yourPick === null) expect([s.correct, s.opponentPick, s.review]).toEqual([null, null, null]);
-    if (s.phase === "question") expect(s.opponentPick).toBeNull();
+    if (s.phase === "question") {
+      const them = 1 - s.you;
+      expect([s.opponentPick, s.gains[them], s.marks[them].length]).toEqual([null, null, s.round]);
+    }
     if (s.phase === "intro") expect(s.question).toBeNull();
   }
 

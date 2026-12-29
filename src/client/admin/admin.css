@@ -38,3 +38,5 @@
 .admin fieldset input[type="radio"] { width: 20px; height: 20px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 640px) { .questions > li { grid-template-columns: 24px 1fr; } .questions .actions { grid-column: 2; } }
+.admin h2, .admin h3 { font: 650 1rem/1.4 "Rubik Variable", sans-serif; }
+.admin dialog[open] { text-align: left; }

@@ -1,4 +1,4 @@
-// Fills the LOCAL database with the starter questions, already approved, so the game is playable.
+// Fills the LOCAL database with any missing starter questions, already approved, so the game is playable.
 // For a deployed game, import seed/starter-questions.json in the admin panel and review it there.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,6 +14,6 @@ const values = rows.map(({ question: q }) =>
 mkdirSync(".wrangler", { recursive: true });
 writeFileSync(".wrangler/seed.sql",
   `INSERT INTO questions (topic_id, text, options, correct, difficulty, status, source, norm, created_at)
-   SELECT v.* FROM (VALUES ${values.join(",\n")}) AS v WHERE NOT EXISTS (SELECT 1 FROM questions);`);
+   SELECT v.* FROM (VALUES ${values.join(",\n")}) AS v WHERE v.column8 NOT IN (SELECT norm FROM questions);`);
 execFileSync(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "d1", "execute", "DB", "--local", "--file", ".wrangler/seed.sql",
   ...(process.env.STATE_DIR ? ["--persist-to", process.env.STATE_DIR] : [])], { stdio: "inherit" });

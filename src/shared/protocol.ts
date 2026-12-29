@@ -40,6 +40,10 @@ export interface MatchView {
   round: number;
   remainingMs: number;
   question: { text: string; options: string[]; topicId: string } | null;
+  /** Right or wrong for each round so far. The opponent's current round appears once it has closed. */
+  marks: Pair<boolean[]>;
+  /** Points won this round, under the same rule. */
+  gains: Pair<number | null>;
   yourPick: number | null;
   opponentAnswered: boolean;
   /** Only set once you have answered or the round has closed. */
@@ -56,6 +60,8 @@ export type ServerMessage =
   | { type: "matched"; matchId: string }
   | { type: "error"; message: string };
 
+/** Sent by a queued player who would rather not wait any longer. */
+export type QueueMessage = { type: "bot" };
 export type ClientMessage = { type: "answer"; round: number; pick: number } | { type: "rematch" };
 
 export interface Me {
@@ -72,6 +78,13 @@ export interface ChallengeInfo {
   topicId: string;
   status: "open" | "taken" | "expired";
   yours: boolean;
+}
+
+export interface ProfileData {
+  xp: { topic_id: string; xp: number }[];
+  totals: { outcome: Outcome; n: number }[];
+  recent: { topic_id: string; outcome: Outcome; score: number; their_score: number; opponent: string; bot: number }[];
+  streak: { wins: number; days: number; today: boolean };
 }
 
 export interface BoardRow { rank: number; nickname: string; avatar: number; points: number; you: boolean }

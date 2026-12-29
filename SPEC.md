@@ -16,10 +16,10 @@ Items marked **(proposed)** are defaults chosen while writing this spec, not dec
 
 ## 2. Topics and matchmaking
 
-- Launch topics: Movies, Cricket, Music. Also Random, which mixes questions from all three.
+- Launch topics: Tamil Cinema, Tamil Music and Cricket. Also Random, which mixes questions from all three. Tamil cinema and music fans are the first audience.
 - Each has its own queue, giving four queues (proposed).
 - Players are paired first come, first served. Skill matching waits until there are enough players (proposed).
-- After about 10 seconds without an opponent, the player gets a bot.
+- After 30 seconds without an opponent, the player can choose to play a bot straight away. After 60 seconds a bot is sent automatically.
 - Bots are always labelled as bots. They answer at human-like speeds and get some questions wrong, with difficulty tied to the player's level (proposed).
 
 ## 3. Friend challenges
@@ -67,12 +67,18 @@ The same-opponent limit stops two friends trading wins to climb the board. Frien
 
 Home (topic tiles, Random, challenge) > Finding opponent > Versus intro > Match > Results > Leaderboard > Profile. The admin panel is separate and suits a desktop screen.
 
-QuizUp's feel, with our own name, logo, icons and artwork:
+The look is a retro film poster: cream paper, warm print colours, gradients and flat faceless figures.
 
-- Flat, bold colours, with one colour per topic.
-- Both avatars and scores at the top, with the countdown between them.
-- A vertical score bar on each side of the screen that fills as points are earned.
-- Large answer buttons within thumb reach, quick transitions, and clear right and wrong states that don't rely on colour alone.
+- **Nine film-style pictures**, supplied by the owner, show faceless figures that recall well-known Tamil screen characters. The game never names a film or an actor beside them. Confirm the rights to the pictures, and to the likenesses, before a public launch.
+- The home page is built around Tamil Cinema: its pictures take turns behind one large Play button, with the other topics as smaller options below.
+- The film pictures appear in Tamil Cinema and Tamil Music only. Cricket and Random have scenes of their own, with no people in them.
+- Each question in a match gets a different picture where the topic has enough of them. Player avatars are faces cut from the pictures. The bot is always tinted blue-green.
+- Both avatars and scores sit at the top, with the countdown between them, a tug-of-war bar and a mark for each round.
+- Large answer buttons sit within thumb reach. Right and wrong states don't rely on colour alone.
+- Every beat has a sound, a movement and (on Android) a vibration. Sound and vibration can be switched off, and the game respects the device's reduced-motion setting.
+- Cheers for right answers grow with the run of right answers. All wording in the game is in English.
+
+**Reasons to come back:** a poster collection that unlocks with total XP, level-ups with titles, day and win streaks, and the next goal shown after every match. No paid boosts, fake opponents or losses for staying away: a missed day only resets the day streak.
 
 Questions are text only in version 1. Film stills, posters and song clips raise copyright and storage issues.
 
@@ -93,7 +99,7 @@ Questions are text only in version 1. Film stills, posters and song clips raise 
 
 **Data:** users, topics, questions, matches, match players, weekly scores, topic XP, question reports.
 
-**Free capacity (estimate, not load-tested):** roughly 1,900 matches a day. The match servers are built to sleep between messages, so the tightest limit is 100,000 storage writes a day at about 52 writes per match. If they stayed awake throughout, compute time would cap it at about 800. When a daily limit is reached, the affected operations fail until 00:00 UTC. The app should show a friendly "back soon" screen.
+**Free capacity (estimate, not load-tested):** roughly 1,900 matches a day. The match servers are built to sleep between messages, so the tightest limit is 100,000 storage writes a day at about 52 writes per match. If they stayed awake throughout, compute time would cap it at about 800. When a daily limit is reached, the affected operations fail until 00:00 UTC. The app shows a friendly "back soon" screen.
 
 ## 9. Risks
 
@@ -116,5 +122,4 @@ Player-submitted questions, play-later challenges, power-ups, chat, push notific
 
 ## 12. Still open
 
-- The name of the game.
-- Whether Movies and Music lean Indian, global or mixed.
+- The final name of the game. It is CineBattle for now.

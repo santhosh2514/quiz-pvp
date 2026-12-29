@@ -1,6 +1,6 @@
 import { type Context, Hono } from "hono";
-import type { Board, TopicInfo } from "../shared/protocol";
-import { ROUNDS, weekEnd, weekKey } from "../shared/rules";
+import type { Board, ProfileData, TopicInfo } from "../shared/protocol";
+import { dayNumber, dayStreak, ROUNDS, weekEnd, weekKey } from "../shared/rules";
 import { admin } from "./admin";
 import { auth } from "./auth";
 import type { MatchPlayer } from "./match";
@@ -103,7 +103,7 @@ app.get("/api/leaderboard/:board", async (c) => {
 app.get("/api/profile", async (c) => {
   const user = c.get("user");
   if (!user) return c.json({ error: "Choose a nickname first" }, 401);
-  const [xp, totals, recent] = await c.env.DB.batch([
+  const [xp, totals, recent, outcomes, days] = await c.env.DB.batch<any>([
     c.env.DB.prepare("SELECT topic_id, xp FROM topic_xp WHERE user_id = ?").bind(user.id),
     c.env.DB.prepare("SELECT outcome, COUNT(*) AS n FROM match_players WHERE user_id = ? GROUP BY outcome").bind(user.id),
     c.env.DB.prepare(
@@ -111,8 +111,17 @@ app.get("/api/profile", async (c) => {
        FROM match_players p JOIN matches m ON m.id = p.match_id JOIN match_players o ON o.match_id = p.match_id AND o.seat = 1 - p.seat
        WHERE p.user_id = ? ORDER BY p.ended_at DESC LIMIT 10`,
     ).bind(user.id),
+    c.env.DB.prepare("SELECT outcome FROM match_players WHERE user_id = ? ORDER BY ended_at DESC LIMIT 50").bind(user.id),
+    // 19800000 ms is India's offset, matching dayNumber().
+    c.env.DB.prepare("SELECT DISTINCT (ended_at + 19800000) / 86400000 AS day FROM match_players WHERE user_id = ? ORDER BY day DESC LIMIT 100").bind(user.id),
   ]);
-  return c.json({ xp: xp.results, totals: totals.results, recent: recent.results });
+  const today = dayNumber(Date.now());
+  const played = days.results.map((d) => d.day as number);
+  const ended = outcomes.results.findIndex((o) => o.outcome !== "win");
+  return c.json({
+    xp: xp.results, totals: totals.results, recent: recent.results,
+    streak: { wins: ended < 0 ? outcomes.results.length : ended, days: dayStreak(played, today), today: played[0] === today },
+  } satisfies ProfileData);
 });
 
 app.post("/api/questions/:id{[0-9]+}/report", async (c) => {
