@@ -46,6 +46,7 @@ export function Profile() {
         ))}</ul></section>}
         <section><h2>Settings</h2><Switches /></section>
         <div className="foot">
+          <Link to="/privacy" className="text-link">Privacy</Link>
           {user.admin && <Link to="/admin" className="text-link">Admin panel</Link>}
           {!user.guest && <button className="text-link" onClick={async () => { await api("/signout", { method: "POST" }); await refresh(); go("/"); }}>Sign out</button>}
         </div>

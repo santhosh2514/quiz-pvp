@@ -58,6 +58,7 @@ export function Home() {
           {me.user && <Progress focus={main.id} />}
         </div>
         <div className="reel" aria-hidden><div>{[...CAST, ...CAST].map((name, i) => <Scene key={i} name={name} />)}</div></div>
+        <div className="foot"><Link to="/privacy" className="text-link">Privacy</Link></div>
       </main>
       <Nav here="play" />
     </>

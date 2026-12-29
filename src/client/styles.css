@@ -167,6 +167,8 @@ input:not([type="checkbox"], [type="radio"], [type="file"]) { width: 100%; min-h
 .switches { display: grid; gap: 10px; } .switches button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 16px; border-radius: 14px; background: var(--sheet); box-shadow: 0 2px 0 #cbb283; font-weight: 600; }
 .switches i { margin-left: auto; width: 54px; height: 30px; padding: 3px; border-radius: 16px; background: #a99a86; transition: background .2s; } .switches i::after { content: ""; display: block; width: 24px; height: 24px; border-radius: 50%; background: #fffaf0; box-shadow: 0 1px 3px rgb(0 0 0 / .4); transition: translate .4s var(--spring); }
 .switches [aria-checked="true"] i { background: var(--right); } .switches [aria-checked="true"] i::after { translate: 24px 0; }
+.privacy { line-height: 1.55; } .privacy .card { gap: 10px; } .privacy ul { display: grid; gap: 8px; padding-left: 18px; list-style: disc; } .privacy a[href^="mailto"] { text-decoration: underline; overflow-wrap: anywhere; }
+.home > .foot { grid-column: 1 / -1; }
 .foot { display: flex; justify-content: center; gap: 20px; }
 
 .sheet { display: grid; gap: 18px; padding: 22px 18px; border-radius: 22px; background: var(--sheet); box-shadow: var(--lift); } .sheet h1 { text-align: center; }

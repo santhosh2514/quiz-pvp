@@ -1,4 +1,6 @@
 export const APP_NAME = "CineBattle"; // working title: change it here, in index.html and in the manifest
+/** Shown on the privacy page. */
+export const CONTACT_EMAIL = "santhosh.a@autovrse.in";
 
 export const ROUNDS = 7;
 export const QUESTION_MS = 10_000;

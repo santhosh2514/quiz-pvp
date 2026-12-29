@@ -9,6 +9,7 @@ import { Challenge } from "./pages/Challenge";
 import { Home, Topic } from "./pages/Home";
 import { Match } from "./pages/Match";
 import { NeedsPlayer } from "./pages/NeedsPlayer";
+import { Privacy } from "./pages/Privacy";
 import { Profile } from "./pages/Profile";
 import { Queue } from "./pages/Queue";
 import { Ranks } from "./pages/Ranks";
@@ -29,6 +30,7 @@ function Screen() {
     case "c": return <Challenge key={id} id={id} />;
     case "ranks": return <Paper><Ranks board={id || "overall"} /></Paper>;
     case "me": return <NeedsPlayer><Paper><Profile /></Paper></NeedsPlayer>;
+    case "privacy": return <Paper><Privacy /></Paper>;
     case "admin": return <Suspense><Admin /></Suspense>;
     default: return <Message title="There's nothing here" poster="couple"><Link to="/" className="button">Go to topics</Link></Message>;
   }

@@ -7,8 +7,8 @@ import { Link } from "./lib";
 import { COLLECTION, nextPoster } from "./posters";
 import { type Setting, sfx, useSetting } from "./sound";
 
-export function Nav({ here }: { here: "play" | "ranks" | "me" }) {
-  const tab = (id: typeof here, to: string, label: string, icon: "bolt" | "cup" | "face") => <Link to={to} aria-current={here === id ? "page" : undefined}><Icon name={icon} />{label}</Link>;
+export function Nav({ here }: { here?: "play" | "ranks" | "me" }) {
+  const tab = (id: NonNullable<typeof here>, to: string, label: string, icon: "bolt" | "cup" | "face") => <Link to={to} aria-current={here === id ? "page" : undefined}><Icon name={icon} />{label}</Link>;
   return <nav className="tabs">{tab("play", "/", "Play", "bolt")}{tab("ranks", "/ranks", "Leaderboard", "cup")}{tab("me", "/me", "Profile", "face")}</nav>;
 }
 

@@ -1,7 +1,7 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 import { APP_NAME } from "../../shared/rules";
 import { Backdrop, Icon } from "../art";
-import { api, Notice, SignIn, useShared } from "../lib";
+import { api, Link, Notice, SignIn, useShared } from "../lib";
 import { sfx } from "../sound";
 import { AvatarPicker, randomAvatar } from "../ui";
 
@@ -35,6 +35,7 @@ export function NeedsPlayer({ children, intro }: { children: ReactNode; intro?: 
           {error && <Notice>{error}</Notice>}
         </form>
         <details><summary>I already have an account</summary><SignIn next={location.pathname} /></details>
+        <Link to="/privacy" className="text-link">Privacy</Link>
       </main>
     </>
   );
