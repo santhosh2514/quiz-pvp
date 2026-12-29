@@ -2,6 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cinebattle",
   "main": "src/worker/index.ts",
+  // The game answers on both addresses.
+  "routes": [{ "pattern": "cinebattle.holocron.fun", "custom_domain": true }],
+  "workers_dev": true,
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
