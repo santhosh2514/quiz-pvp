@@ -12,6 +12,7 @@ interface Setup { id: string; mode: Mode; topicId: string; players: MatchPlayer[
 
 interface State extends Setup {
   levels: number[];
+  category?: string;
   phase: Phase;
   round: number;
   roundStartedAt: number;
@@ -191,6 +192,7 @@ export class Match extends DurableObject<Env> {
         s.players.push({ userId: null, nickname: name, avatar: Math.floor(Math.random() * 1000) });
       }
       const db = this.env.DB;
+      s.category = await db.prepare("SELECT category FROM topics WHERE id = ?").bind(s.topicId).first<string>("category") ?? undefined;
       const levels = await Promise.all(s.players.map((p) => (p.userId ? levelOf(db, p.userId, s.topicId) : 0)));
       s.levels = levels.map((level) => level || Math.max(...levels));
       s.questions = await pickQuestions(db, s.topicId, s.players.flatMap((p) => p.userId ?? []));
@@ -314,7 +316,7 @@ export class Match extends DurableObject<Env> {
       if (!p) return null;
       const level = s.levels[seat] ?? 1;
       return {
-        nickname: p.nickname, avatar: p.avatar, bot: !p.userId, level, title: titleFor(s.topicId, level),
+        nickname: p.nickname, avatar: p.avatar, bot: !p.userId, level, title: titleFor(s.topicId, level, s.category),
         connected: !p.userId || online.has(seat),
       };
     };
@@ -336,7 +338,7 @@ export class Match extends DurableObject<Env> {
     return {
       id: s.id, mode: s.mode, topicId: s.topicId, phase: s.phase, you, players: [player(0), player(1)], scores,
       round: s.round, remainingMs: Math.max(0, s.endsAt - Date.now()),
-      question: question && { text: question.text, options: question.options, topicId: question.topicId },
+      question: question && { text: question.text, options: question.options, topicId: question.topicId, bonus: question.bonus },
       marks, gains,
       yourPick: mine?.pick ?? null,
       opponentAnswered: !!theirs,

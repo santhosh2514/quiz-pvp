@@ -15,14 +15,14 @@ export function Nav({ here }: { here?: "play" | "ranks" | "me" }) {
 export const totalXp = (xp: { xp: number }[]) => xp.reduce((sum, x) => sum + x.xp, 0);
 
 /** Fills from an earlier amount to the current one, carrying on past each level it crosses. */
-export function LevelBar({ topicId, xp, from = xp, delay = 0 }: { topicId: string; xp: number; from?: number; delay?: number }) {
+export function LevelBar({ topicId, xp, from = xp, delay = 0, category }: { topicId: string; xp: number; from?: number; delay?: number; category?: string }) {
   const shown = useCount(xp, { from, delay, length: 1_100 });
   const level = levelFor(shown);
   const base = xpAtLevel(level);
   const next = xpAtLevel(level + 1);
   return (
     <div className="level">
-      <div><b>Level {level}</b><span>{titleFor(topicId, level)}</span></div>
+      <div><b>Level {level}</b><span>{titleFor(topicId, level, category)}</span></div>
       <div className={`meter ${from < xp ? "filling" : ""}`}><i style={{ scale: `${(shown - base) / (next - base)} 1` }} /></div>
       <small>{next - shown} XP to level {level + 1}</small>
     </div>

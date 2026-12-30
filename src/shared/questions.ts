@@ -4,6 +4,7 @@ export interface QuestionInput {
   options: string[];
   correct: number;
   difficulty: number;
+  bonus: boolean;
 }
 
 export interface ImportRow {
@@ -56,12 +57,15 @@ export function toQuestion(raw: Record<string, unknown>, fallbackTopic = ""): Qu
   if (correct < 0 && /^[a-d]$/i.test(answer)) correct = "abcd".indexOf(answer.toLowerCase());
   const level = clean(raw.difficulty).toLowerCase() || "medium";
   const difficulty = { easy: 1, medium: 2, hard: 3 }[level] ?? Number(level);
+  const bonusRaw = raw.bonus ?? raw.is_bonus;
+  const bonus = bonusRaw === true || bonusRaw === 1 || /^(yes|true|1|bonus)$/i.test(clean(bonusRaw));
   return {
     topicId: clean(raw.topicId ?? raw.topic).toLowerCase() || fallbackTopic,
     text: clean(raw.text ?? raw.question),
     options,
     correct,
     difficulty,
+    bonus,
   };
 }
 

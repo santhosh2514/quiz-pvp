@@ -131,6 +131,7 @@ input:not([type="checkbox"], [type="radio"], [type="file"]) { width: 100%; min-h
 .line { color: var(--ink-2); } .topic .stack { margin-top: 6px; }
 
 .page { display: grid; gap: 22px; align-content: start; padding-top: max(22px, env(safe-area-inset-top)); }
+.page.packs { padding-top: 8px; }
 .page h1 { font-size: 2.2rem; }
 .page section { display: grid; gap: 14px; }
 .card { padding: 18px; border-radius: 16px; background: var(--sheet); box-shadow: var(--lift); display: grid; gap: 10px; justify-items: start; line-height: 1.45; }
@@ -287,7 +288,7 @@ dialog { margin: auto; width: min(380px, calc(100vw - 32px)); border: 0; border-
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; } .timer circle + circle { animation: none !important; stroke-dashoffset: 0; } }
 
 /* Colours for the admin panel's topic cards. */
-.topic-movies { --topic: #c4412d; --on: #fff; } .topic-cricket { --topic: #1c7a56; --on: #fff; } .topic-music { --topic: #7a3fa0; --on: #fff; } .topic-random { --topic: #f0b323; --on: #231d2b; }
+.topic-movies { --topic: #c4412d; --on: #fff; } .topic-cricket { --topic: #1c7a56; --on: #fff; } .topic-music { --topic: #7a3fa0; --on: #fff; }
 
 .button { white-space: nowrap; }
 .rehearsal { position: fixed; inset: 0; z-index: 0; contain: strict; opacity: .01; pointer-events: none; } .rehearsal > * { position: absolute; inset: 0; }

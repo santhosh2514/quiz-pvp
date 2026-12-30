@@ -80,7 +80,7 @@ function Splash({ round, poster }: { round: number; poster: PosterName }) {
   return (
     <div className={`splash ${last ? "last" : ""}`} style={theme(poster)}>
       <Scene name={poster} live />
-      <div><strong>{last ? "Final round" : `Round ${round + 1}`}</strong>{last && <em>Double points</em>}</div>
+      <div><strong>{last ? "Bonus question" : `Round ${round + 1}`}</strong>{last && <em>Double points</em>}</div>
     </div>
   );
 }
@@ -167,7 +167,7 @@ function Round({ view, poster, picked, online, choose }: { view: LiveView; poste
         {missed && <p className="cheer bad"><strong>Time's up!</strong></p>}
       </div>
       <section className="question">
-        <p className="tag-line">{last ? <b className="double">Final question, double points</b> : `Question ${view.round + 1} of ${ROUNDS}`}</p>
+        <p className="tag-line">{last || question.bonus ? <b className="double">{question.bonus ? "Bonus question, double points" : "Final question, double points"}</b> : `Question ${view.round + 1} of ${ROUNDS}`}</p>
         <h1 className={question.text.length > 110 ? "longest" : question.text.length > 64 ? "long" : ""}>{question.text}</h1>
       </section>
       <div className="answers" ref={answers}>

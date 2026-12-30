@@ -1,14 +1,14 @@
 import { expect, test } from "vitest";
 import { Player } from "./player";
 
-const question = (text: string) => ({ topic: "music", question: text, options: ["One", "Two", "Three", "Four"], answer: "Three", difficulty: "hard" });
+const question = (text: string) => ({ topic: "music-mix", question: text, options: ["One", "Two", "Three", "Four"], answer: "Three", difficulty: "hard" });
 
 test("only admins get in, and requests from other sites are refused", async () => {
   const guest = await Player.guest("Nosy");
   expect((await guest.api("/api/admin/questions")).status).toBe(403);
   await guest.signIn(`nosy-${Date.now()}@example.test`);
   expect((await guest.api("/api/admin/import", { text: "[]" })).status).toBe(403);
-  expect((await guest.api("/api/challenges", { topic: "music" }, "POST", "https://evil.example")).status).toBe(403);
+  expect((await guest.api("/api/challenges", { topic: "music-mix" }, "POST", "https://evil.example")).status).toBe(403);
 });
 
 test("admins can add and remove admins, and the owner can't be removed", async () => {
@@ -59,10 +59,10 @@ test("import checks, drafts, editing, approval and reports", async () => {
   expect((await admin.api("/api/admin/import", { text, commit: true, skipDuplicates: true })).data.saved).toBe(1);
   const find = async () => (await admin.api(`/api/admin/questions?q=${tag}`)).data.questions;
   const [saved] = await find();
-  expect(saved).toMatchObject({ status: "draft", correct: 2, difficulty: 3, options: ["One", "Two", "Three", "Four"], topic_id: "music" });
+  expect(saved).toMatchObject({ status: "draft", correct: 2, difficulty: 3, options: ["One", "Two", "Three", "Four"], topic_id: "music-mix" });
   expect((await admin.api("/api/admin/import", { text })).data.rows[0].duplicate).toBe(true);
 
-  const edited = { topicId: "movies", text: `${tag} edited`, options: ["It's", "B", "C", "D"], correct: 0, difficulty: 1 };
+  const edited = { topicId: "movies-mix", text: `${tag} edited`, options: ["It's", "B", "C", "D"], correct: 0, difficulty: 1 };
   expect((await admin.api(`/api/admin/questions/${saved.id}`, edited, "PUT")).status).toBe(200);
   expect((await admin.api(`/api/admin/questions/${saved.id}`, { ...edited, options: ["B", "B", "C", "D"] }, "PUT")).status).toBe(400);
 

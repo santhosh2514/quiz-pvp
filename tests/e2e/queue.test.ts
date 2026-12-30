@@ -3,7 +3,7 @@ import { Player, sleep } from "./player";
 
 test("two players are paired, one drops and rejoins, and the scores add up", async () => {
   const [a, b] = await Promise.all([Player.guest("Asha"), Player.guest("Ben")]);
-  const [idA, idB] = await Promise.all([a.queue("movies"), b.queue("movies")]);
+  const [idA, idB] = await Promise.all([a.queue("movies-mix"), b.queue("movies-mix")]);
   expect(idA).toBe(idB);
 
   const seatA = a.join(idA);
@@ -49,11 +49,11 @@ test("two players are paired, one drops and rejoins, and the scores add up", asy
 
 test("a player never meets themselves, and strangers can't open a match", async () => {
   const [a, b, c] = await Promise.all(["Tab", "Other", "Stranger"].map((n) => Player.guest(n)));
-  const firstTab = a.queue("random").catch((e: Error) => e.message);
+  const firstTab = a.queue("movies-mix").catch((e: Error) => e.message);
   await sleep(300);
-  const secondTab = a.queue("random");
+  const secondTab = a.queue("movies-mix");
   expect(await firstTab).toMatch(/another tab/);
-  const [idA, idB] = await Promise.all([secondTab, b.queue("random")]);
+  const [idA, idB] = await Promise.all([secondTab, b.queue("movies-mix")]);
   expect(idA).toBe(idB);
   const stranger = c.join(idA);
   await stranger.until((s) => s.errors.length > 0);

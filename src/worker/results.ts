@@ -10,33 +10,43 @@ export interface StoredQuestion {
   options: string[];
   correct: number;
   difficulty: number;
+  bonus: boolean;
 }
 
-/** Picks a match's questions, preferring ones none of the players saw in their last 20 matches. */
+const preferUnseen = (ids: number[], seen: Set<number>) => {
+  const shuffled = shuffle(ids);
+  return [...shuffled.filter((id) => !seen.has(id)), ...shuffled.filter((id) => seen.has(id))];
+};
+
+/** Picks 7 questions from a topic, preferring unseen ones. The last round is a bonus question when the bank has one. */
 export async function pickQuestions(db: D1Database, topicId: string, userIds: string[]): Promise<StoredQuestion[]> {
-  const pool = topicId === "random"
-    ? db.prepare("SELECT id FROM questions WHERE status = 'approved'")
-    : db.prepare("SELECT id FROM questions WHERE status = 'approved' AND topic_id = ?").bind(topicId);
+  const pool = db.prepare("SELECT id, bonus FROM questions WHERE status = 'approved' AND topic_id = ?").bind(topicId);
   const recent = userIds.map((id) =>
     db.prepare(
       "SELECT m.question_ids AS ids FROM match_players p JOIN matches m ON m.id = p.match_id WHERE p.user_id = ? ORDER BY p.ended_at DESC LIMIT 20",
     ).bind(id));
-  const [all, ...histories] = await db.batch<{ id?: number; ids?: string }>([pool, ...recent]);
+  const [all, ...histories] = await db.batch<{ id?: number; bonus?: number; ids?: string }>([pool, ...recent]);
 
   const seen = new Set(histories.flatMap((h) => h.results.flatMap((r) => JSON.parse(r.ids!) as number[])));
-  const ids = shuffle(all.results.map((r) => r.id!));
-  if (ids.length < ROUNDS) throw new Error("This topic doesn't have enough questions yet");
-  const chosen = [...ids.filter((id) => !seen.has(id)), ...ids.filter((id) => seen.has(id))].slice(0, ROUNDS);
+  const regular = all.results.filter((q) => !q.bonus).map((q) => q.id!);
+  const bonus = all.results.filter((q) => q.bonus).map((q) => q.id!);
+  if (regular.length + bonus.length < ROUNDS) throw new Error("This topic doesn't have enough questions yet");
+
+  const chosen = regular.length >= ROUNDS - 1 && bonus.length
+    ? [...preferUnseen(regular, seen).slice(0, ROUNDS - 1), preferUnseen(bonus, seen)[0]]
+    : preferUnseen([...regular, ...bonus], seen).slice(0, ROUNDS);
 
   const { results } = await db.prepare(
-    "SELECT id, topic_id, text, options, correct, difficulty FROM questions WHERE id IN (SELECT value FROM json_each(?))",
-  ).bind(JSON.stringify(chosen)).all<{ id: number; topic_id: string; text: string; options: string; correct: number; difficulty: number }>();
+    "SELECT id, topic_id, text, options, correct, difficulty, bonus FROM questions WHERE id IN (SELECT value FROM json_each(?))",
+  ).bind(JSON.stringify(chosen)).all<{ id: number; topic_id: string; text: string; options: string; correct: number; difficulty: number; bonus: number }>();
   if (results.length < ROUNDS) throw new Error("Couldn't load the questions");
-  return shuffle(results).map((q) => {
+  const byId = new Map(results.map((q) => [q.id, q]));
+  return chosen.map((id) => {
+    const q = byId.get(id)!;
     const options: string[] = JSON.parse(q.options);
     const order = shuffle([0, 1, 2, 3]);
     return {
-      id: q.id, topicId: q.topic_id, text: q.text, difficulty: q.difficulty,
+      id: q.id, topicId: q.topic_id, text: q.text, difficulty: q.difficulty, bonus: !!q.bonus,
       options: order.map((i) => options[i]), correct: order.indexOf(q.correct),
     };
   });
@@ -94,7 +104,7 @@ export async function saveMatch(db: D1Database, match: FinishedMatch): Promise<(
         ).bind(player.userId, topicId, xp));
       }
       if (points) {
-        for (const board of topicId === "random" ? ["overall"] : ["overall", topicId]) {
+        for (const board of ["overall", topicId]) {
           statements.push(db.prepare(
             "INSERT INTO weekly_scores (week, board, user_id, points) VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET points = points + excluded.points",
           ).bind(weekKey(endedAt), board, player.userId, points));

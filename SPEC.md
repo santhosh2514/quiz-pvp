@@ -16,8 +16,8 @@ Items marked **(proposed)** are defaults chosen while writing this spec, not dec
 
 ## 2. Topics and matchmaking
 
-- Launch topics: Tamil Cinema, Tamil Music and Cricket. Also Random, which mixes questions from all three. Tamil cinema and music fans are the first audience.
-- Each has its own queue, giving four queues (proposed).
+- The game is KollyQuiz. Players pick a shelf (Movies, Music, or Cricket), then a pack such as Kollywood Mix or Vada Chennai. Tamil cinema and music fans are the first audience.
+- Each pack has its own question bank, queue and weekly board. A match shuffles 7 questions from that bank, preferring ones the players have not just seen. When the bank has bonus questions, the last round uses one of those.
 - Players are paired first come, first served. Skill matching waits until there are enough players (proposed).
 - After 30 seconds without an opponent, the player can choose to play a bot straight away. After 60 seconds a bot is sent automatically.
 - Bots are always labelled as bots. They answer at human-like speeds and get some questions wrong, with difficulty tied to the player's level (proposed).
@@ -72,8 +72,8 @@ Home (topic tiles, Random, challenge) > Finding opponent > Versus intro > Match 
 The look is a retro film poster: cream paper, warm print colours, gradients and flat faceless figures.
 
 - **Nine film-style pictures**, supplied by the owner, show faceless figures that recall well-known Tamil screen characters. The game never names a film or an actor beside them. Confirm the rights to the pictures, and to the likenesses, before a public launch.
-- The home page is built around Tamil Cinema: its pictures take turns behind one large Play button, with the other topics as smaller options below.
-- The film pictures appear in Tamil Cinema and Tamil Music only. Cricket and Random have scenes of their own, with no people in them.
+- The home page is built around KollyQuiz: its pictures take turns behind Play Movies and Play Music, with shelves for Movies, Music and Cricket below.
+- The film pictures appear in Movies and Music packs. Cricket has scenes of its own, with no people in them.
 - Each question in a match gets a different picture where the topic has enough of them. Player avatars are faces cut from the pictures. The bot is always tinted blue-green.
 - Both avatars and scores sit at the top, with the countdown between them, a tug-of-war bar and a mark for each round.
 - Large answer buttons sit within thumb reach. Right and wrong states don't rely on colour alone.
@@ -124,4 +124,4 @@ Player-submitted questions, play-later challenges, power-ups, chat, push notific
 
 ## 12. Still open
 
-- The final name of the game. It is CineBattle for now.
+- The game is named KollyQuiz. The live address still uses the older CineBattle hostname.

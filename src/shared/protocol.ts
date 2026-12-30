@@ -39,7 +39,7 @@ export interface MatchView {
   scores: Pair<number>;
   round: number;
   remainingMs: number;
-  question: { text: string; options: string[]; topicId: string } | null;
+  question: { text: string; options: string[]; topicId: string; bonus: boolean } | null;
   /** Right or wrong for each round so far. The opponent's current round appears once it has closed. */
   marks: Pair<boolean[]>;
   /** Points won this round, under the same rule. */
@@ -70,7 +70,7 @@ export interface Me {
   devLogin: boolean;
 }
 
-export interface TopicInfo { id: string; name: string; ready: boolean }
+export interface TopicInfo { id: string; name: string; ready: boolean; category: string; blurb: string }
 
 export interface ChallengeInfo {
   hostNickname: string;
@@ -98,6 +98,7 @@ export interface AdminQuestion {
   options: string[];
   correct: number;
   difficulty: number;
+  bonus: number;
   status: QuestionStatus;
   source: string;
   played: number;

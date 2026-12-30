@@ -1,4 +1,4 @@
-export const APP_NAME = "CineBattle"; // working title: change it here, in index.html and in the manifest
+export const APP_NAME = "KollyQuiz"; // change it here, in index.html and in the manifest
 /** Shown on the privacy page. */
 export const CONTACT_EMAIL = "santhosh.a@autovrse.in";
 
@@ -48,12 +48,13 @@ const TITLES: Record<string, [string, string, string, string]> = {
   movies: ["Crowd Extra", "Side Hero", "Mass Hero", "Blockbuster"],
   cricket: ["Net Bowler", "Night Watchman", "All-Rounder", "Captain"],
   music: ["Bathroom Singer", "Chorus", "Playback Star", "Maestro"],
-  random: ["Dabbler", "Jack of Trades", "Polymath", "Know-It-All"],
 };
 export const TITLE_LEVELS = [1, 5, 10, 20];
 
-export function titleFor(topicId: string, level: number): string {
-  const titles = TITLES[topicId] ?? TITLES.random;
+/** Titles follow the category. A pack such as Vada Chennai uses the Movies titles. */
+export function titleFor(topicId: string, level: number, category?: string): string {
+  const key = category ?? (topicId === "cricket" ? "cricket" : topicId === "music-mix" || topicId === "roja" || topicId === "music" ? "music" : "movies");
+  const titles = TITLES[key] ?? TITLES.movies;
   return titles[TITLE_LEVELS.findLastIndex((min) => level >= min)] ?? titles[0];
 }
 

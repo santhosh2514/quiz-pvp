@@ -6,7 +6,7 @@ import type { Me, TopicInfo } from "../shared/protocol";
 import { Backdrop } from "./art";
 import { api, go, Link, Message, SharedProvider, usePath } from "./lib";
 import { Challenge } from "./pages/Challenge";
-import { Home, Topic } from "./pages/Home";
+import { Category, Home, Topic } from "./pages/Home";
 import { Match } from "./pages/Match";
 import { NeedsPlayer } from "./pages/NeedsPlayer";
 import { Privacy } from "./pages/Privacy";
@@ -24,6 +24,7 @@ function Screen() {
   const [, page = "", id = ""] = usePath().split("/");
   switch (page) {
     case "": return <Paper><Home /></Paper>;
+    case "g": return <Paper><Category id={id} /></Paper>;
     case "t": return <Topic id={id} />;
     case "play": return <NeedsPlayer><Queue key={id} topicId={id} /></NeedsPlayer>;
     case "m": return <NeedsPlayer><Match key={id} id={id} /></NeedsPlayer>;

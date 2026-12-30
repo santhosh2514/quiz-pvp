@@ -60,19 +60,23 @@ export const COLLECTION: { name: PictureName; title: string; xp: number }[] = [
 ];
 export const nextPoster = (xp: number) => COLLECTION.find((p) => p.xp > xp);
 
-/** The film pictures belong to Tamil Cinema and Tamil Music. Cricket and Random have scenes of their own. */
-const OWN: Record<string, PosterName[]> = { cricket: ["wicket", "floodlights", "seam"], random: ["cards", "dice"] };
-const COVERS: Record<string, PosterName> = { movies: "boss", music: "sweethearts" };
-export const topicPoster = (id: string): PosterName => OWN[id]?.[0] ?? COVERS[id] ?? "villager";
+/** Film pictures belong to Movies and Music packs. Cricket keeps scenes of its own. */
+const OWN: Record<string, PosterName[]> = { cricket: ["wicket", "floodlights", "seam"] };
+const COVERS: Record<string, PosterName> = {
+  movies: "boss", "movies-mix": "boss", "vada-chennai": "chief", vikram: "fighter", "96": "sweethearts",
+  music: "sweethearts", "music-mix": "sweethearts", roja: "couple",
+};
+const scenesFor = (id: string) => OWN[id] ?? (id === "cricket" ? OWN.cricket : undefined);
+export const topicPoster = (id: string): PosterName => scenesFor(id)?.[0] ?? COVERS[id] ?? "villager";
 
 /** The scenes of a topic that has its own, such as Cricket. */
-export const ownScenes = (topicId: string): PosterName[] | undefined => OWN[topicId];
+export const ownScenes = (topicId: string): PosterName[] | undefined => scenesFor(topicId);
 
 /** A poster for each question, in an order both players share. */
 export function matchPosters(matchId: string, topicId: string, rounds: number): PosterName[] {
   let seed = 7;
   for (const c of matchId) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
-  const names = [...(OWN[topicId] ?? CAST)];
+  const names = [...(scenesFor(topicId) ?? CAST)];
   for (let i = names.length - 1; i > 0; i--) {
     seed = (seed * 1_103_515_245 + 12_345) >>> 0;
     const j = (seed >>> 8) % (i + 1);
@@ -83,7 +87,7 @@ export function matchPosters(matchId: string, topicId: string, rounds: number): 
 
 /** Fetches a topic's pictures early, so no round opens on a blank sheet. */
 export function preload(topicId: string) {
-  for (const name of [...(OWN[topicId] ?? CAST), "bot" as const]) { const { image } = POSTERS[name]; if (image) new Image().src = image; }
+  for (const name of [...(scenesFor(topicId) ?? CAST), "bot" as const]) { const { image } = POSTERS[name]; if (image) new Image().src = image; }
 }
 
 export function theme(name: PosterName): CSSProperties {

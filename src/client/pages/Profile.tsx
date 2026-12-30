@@ -39,7 +39,7 @@ export function Profile() {
         </section>
 
         <section><h2>Levels</h2>
-          <div className="levels">{topics.map((t) => <div key={t.id}><Emblem id={t.id} /><div><h3>{t.name}</h3><LevelBar topicId={t.id} xp={data?.xp.find((x) => x.topic_id === t.id)?.xp ?? 0} /></div></div>)}</div>
+          <div className="levels">{topics.map((t) => <div key={t.id}><Emblem id={t.category} /><div><h3>{t.name}</h3><LevelBar topicId={t.id} category={t.category} xp={data?.xp.find((x) => x.topic_id === t.id)?.xp ?? 0} /></div></div>)}</div>
         </section>
         {!!data?.recent.length && <section><h2>Recent matches</h2><ul className="recent">{data.recent.map((m, i) => (
           <li key={i}><b className={m.outcome}>{{ win: "Won", draw: "Drew", loss: "Lost" }[m.outcome]}</b><span>{m.opponent}{m.bot ? " (bot)" : ""}<small>{name(m.topic_id)}</small></span><strong>{m.score}–{m.their_score}</strong></li>

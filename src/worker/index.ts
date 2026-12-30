@@ -1,17 +1,16 @@
 import { type Context, Hono } from "hono";
-import type { Board, ProfileData, TopicInfo } from "../shared/protocol";
-import { dayNumber, dayStreak, ROUNDS, weekEnd, weekKey } from "../shared/rules";
+import type { Board, ProfileData } from "../shared/protocol";
+import { dayNumber, dayStreak, weekEnd, weekKey } from "../shared/rules";
 import { admin } from "./admin";
 import { auth } from "./auth";
 import type { MatchPlayer } from "./match";
+import { getTopics } from "./topics";
 import { type App, loadUser, randomId } from "./users";
 
 export { Lobby } from "./lobby";
 export { Match } from "./match";
 
 const app = new Hono<App>();
-const RANDOM = "random";
-
 // Changes and live connections must come from our own pages.
 app.use(async (c, next) => {
   const guarded = !["GET", "HEAD"].includes(c.req.method) || c.req.header("upgrade");
@@ -19,21 +18,6 @@ app.use(async (c, next) => {
   await next();
 });
 app.use(loadUser);
-
-let topicCache: { at: number; topics: TopicInfo[] } | null = null;
-async function getTopics(db: D1Database): Promise<TopicInfo[]> {
-  if (topicCache && Date.now() - topicCache.at < 30_000) return topicCache.topics;
-  const { results } = await db.prepare(
-    "SELECT id, name, (SELECT COUNT(*) FROM questions q WHERE q.status = 'approved' AND q.topic_id = topics.id) AS n FROM topics ORDER BY sort",
-  ).all<{ id: string; name: string; n: number }>();
-  const total = results.reduce((sum, t) => sum + t.n, 0);
-  const topics = [
-    ...results.map((t) => ({ id: t.id, name: t.name, ready: t.n >= ROUNDS })),
-    { id: RANDOM, name: "Random", ready: total >= ROUNDS },
-  ];
-  topicCache = { at: Date.now(), topics };
-  return topics;
-}
 
 const matchStub = (env: Env, id: string) => env.MATCH.get(env.MATCH.idFromName(id));
 

@@ -1,5 +1,5 @@
 {
-  "name": "CineBattle", "short_name": "CineBattle", "start_url": "/", "display": "standalone", "orientation": "portrait",
+  "name": "KollyQuiz", "short_name": "KollyQuiz", "start_url": "/", "display": "standalone", "orientation": "portrait",
   "background_color": "#f8edd2", "theme_color": "#f8edd2",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },

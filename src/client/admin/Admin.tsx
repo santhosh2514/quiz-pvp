@@ -6,7 +6,7 @@ import { Admins } from "./Admins";
 import "./admin.css";
 
 const LEVELS = ["", "Easy", "Medium", "Hard"];
-const TARGET = 200;
+const TARGET = 30;
 
 export default function Admin({ page }: { page: string }) {
   const { me } = useShared();
@@ -31,7 +31,7 @@ function Questions() {
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [error, setError] = useState("");
-  const topics = useShared().topics.filter((t) => t.id !== "random");
+  const topics = useShared().topics;
   const summary = useLoad<{ topic_id: string; status: string; n: number }[]>("/admin/summary");
   const list = useLoad<{ questions: AdminQuestion[]; more: boolean }>(`/admin/questions?${new URLSearchParams({ ...filters, page: String(page) })}`);
   const reload = () => { summary.reload(); list.reload(); setSelected(new Set()); };
@@ -49,9 +49,10 @@ function Questions() {
         <button className={view === "import" ? "on" : ""} onClick={() => setView("import")}>Import</button>
         <button className="primary" onClick={() => setEditing("new")}>Add question</button>
       </div>
+      <AddTopic />
       <section className="counts">
         {topics.map((t) => (
-          <button key={t.id} className={`topic-${t.id}`} onClick={() => { setView("list"); setFilters({ ...filters, topic: t.id, status: "draft" }); setPage(0); }}>
+          <button key={t.id} className={`topic-${t.category}`} onClick={() => { setView("list"); setFilters({ ...filters, topic: t.id, status: "draft" }); setPage(0); }}>
             <b>{t.name}</b><span>{count(t.id, "approved")} of {TARGET} approved</span>
             <span className="meter"><i style={{ width: `${Math.min(100, (count(t.id, "approved") / TARGET) * 100)}%` }} /></span>
             <span>{count(t.id, "draft")} drafts to review</span>
@@ -76,13 +77,13 @@ function Questions() {
           {list.error && <Notice>{list.error}</Notice>}
           {list.data && !questions.length && <p className="empty">No questions match. Clear the filters, or import some.</p>}
           <ul className="questions">{questions.map((q) => (
-            <li key={q.id} className={`topic-${q.topic_id}`}>
+            <li key={q.id} className={`topic-${topics.find((t) => t.id === q.topic_id)?.category ?? "movies"}`}>
               <input type="checkbox" aria-label={`Select: ${q.text}`} checked={selected.has(q.id)} onChange={() => { const next = new Set(selected); if (!next.delete(q.id)) next.add(q.id); setSelected(next); }} />
               <div>
                 <h2>{q.text}</h2>
                 <ol>{q.options.map((o, i) => <li key={i} className={i === q.correct ? "right" : ""}>{o}{i === q.correct && " ✓"}</li>)}</ol>
                 <p>
-                  <span className={`tag ${q.status}`}>{q.status}</span> {topics.find((t) => t.id === q.topic_id)?.name}, {LEVELS[q.difficulty].toLowerCase()}.{" "}
+                  <span className={`tag ${q.status}`}>{q.status}</span> {topics.find((t) => t.id === q.topic_id)?.name}, {LEVELS[q.difficulty].toLowerCase()}{q.bonus ? ", bonus" : ""}.{" "}
                   {q.played ? `Answered ${q.played} times, ${Math.round((q.answered_right / q.played) * 100)}% right.` : "Not played yet."}
                 </p>
                 {q.reports > 0 && <Reports id={q.id} count={q.reports} cleared={reload} />}
@@ -118,7 +119,7 @@ function Editor({ question, topics, close, saved }: { question: AdminQuestion | 
     const form = new FormData(e.currentTarget);
     const body = {
       topicId: form.get("topic"), text: form.get("text"), options: form.getAll("option"),
-      correct: Number(form.get("correct")), difficulty: form.get("difficulty"),
+      correct: Number(form.get("correct")), difficulty: form.get("difficulty"), bonus: form.get("bonus") === "on",
     };
     try {
       const result = await api<{ duplicate?: boolean }>(question ? `/admin/questions/${question.id}` : "/admin/questions", { method: question ? "PUT" : "POST", body });
@@ -138,6 +139,7 @@ function Editor({ question, topics, close, saved }: { question: AdminQuestion | 
             <label>Topic<select name="topic" defaultValue={question?.topic_id}>{topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
             <label>Difficulty<select name="difficulty" defaultValue={question?.difficulty ?? 2}>{[1, 2, 3].map((d) => <option key={d} value={d}>{LEVELS[d]}</option>)}</select></label>
           </div>
+          <label><input type="checkbox" name="bonus" defaultChecked={!!question?.bonus} /> Bonus question (used for the last, double-points round)</label>
           {error && <Notice>{error}</Notice>}
           <div className="actions"><button className="primary">{question ? "Save changes" : "Save as draft"}</button><button type="button" onClick={close}>Cancel</button></div>
         </form>
@@ -156,7 +158,36 @@ Rules:
 - Mix the difficulty: about 20 easy, 20 medium and 10 hard. Don't repeat questions.
 
 Reply with only a JSON list in this format, where "answer" exactly matches one option:
-[{"topic": "${topic}", "question": "...", "options": ["...", "...", "...", "..."], "answer": "...", "difficulty": "easy"}]`;
+[{"topic": "${topic}", "question": "...", "options": ["...", "...", "...", "..."], "answer": "...", "difficulty": "easy", "bonus": false}]
+
+Keep about 5 of the 50 as bonus questions, with "bonus": true. Those are saved for the last, double-points round.`;
+
+function AddTopic() {
+  const { refresh } = useShared();
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState("");
+  return (
+    <form className="add-topic" onSubmit={async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.currentTarget);
+      try {
+        await api("/admin/topics", { body: { id: form.get("id"), name: form.get("name"), category: form.get("category"), blurb: form.get("blurb") } });
+        await refresh();
+        setError(""); setSaved("Pack added. It opens once it has 7 approved questions.");
+        e.currentTarget.reset();
+      } catch (err) { setSaved(""); setError((err as Error).message); }
+    }}>
+      <b>Add a pack</b>
+      <input name="id" placeholder="vada-chennai" aria-label="Topic id" required />
+      <input name="name" placeholder="Vada Chennai" aria-label="Topic name" required />
+      <select name="category" aria-label="Category" defaultValue="movies"><option value="movies">Movies</option><option value="music">Music</option><option value="cricket">Cricket</option></select>
+      <input name="blurb" placeholder="Short line shown on the pack" aria-label="Blurb" />
+      <button className="primary">Add pack</button>
+      {error && <Notice>{error}</Notice>}
+      {saved && <p>{saved}</p>}
+    </form>
+  );
+}
 
 function Import({ topics, saved }: { topics: Topics; saved: () => void }) {
   const [topic, setTopic] = useState(topics[0].id);
@@ -178,7 +209,7 @@ function Import({ topics, saved }: { topics: Topics; saved: () => void }) {
     <section className="import">
       <label>Topic for rows that don't name one<select value={topic} onChange={(e) => { setTopic(e.target.value); setRows(null); setCopied(false); }}>{topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
       <p>Paste this prompt into any AI tool to get questions in the right format, then paste its reply below. <button onClick={async () => { await navigator.clipboard.writeText(promptFor(topic, topics.find((t) => t.id === topic)!.name)); setCopied(true); }}>{copied ? "Copied" : "Copy prompt"}</button></p>
-      <label>JSON or CSV<textarea rows={12} spellCheck={false} value={text} onChange={(e) => { setText(e.target.value); setRows(null); }} placeholder="question,option_a,option_b,option_c,option_d,answer,difficulty,topic" /></label>
+      <label>JSON or CSV<textarea rows={12} spellCheck={false} value={text} onChange={(e) => { setText(e.target.value); setRows(null); }} placeholder="question,option_a,option_b,option_c,option_d,answer,difficulty,topic,bonus" /></label>
       <div className="actions">
         <input type="file" accept=".json,.csv,.tsv,.txt" aria-label="Upload a file" onChange={async (e) => { const file = e.target.files?.[0]; if (file) { setText(await file.text()); setRows(null); } }} />
         <button className="primary" disabled={!text.trim()} onClick={() => send(false)}>Check questions</button>

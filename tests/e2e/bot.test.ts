@@ -23,7 +23,7 @@ test.concurrent("after 30 seconds a player can ask for a bot, for a quarter of t
     const { data } = await p.api(`/api/leaderboard/${board}`);
     if (end.result!.points) expect(data.me.points).toBe(end.result!.points);
   }
-  expect((await p.api("/api/leaderboard/movies")).data.me).toBeNull();
+  expect((await p.api("/api/leaderboard/movies-mix")).data.me).toBeNull();
   const { data: profile } = await p.api("/api/profile");
   expect(profile.xp).toEqual([{ topic_id: "cricket", xp: full }]);
   expect(profile.recent[0].bot).toBe(1);
@@ -32,7 +32,7 @@ test.concurrent("after 30 seconds a player can ask for a bot, for a quarter of t
 test.concurrent("asking too early does nothing, and a bot arrives by itself after 60 seconds", async () => {
   const p = await Player.guest("Patient");
   const start = Date.now();
-  const id = await p.queue("music", 5_000);
+  const id = await p.queue("music-mix", 5_000);
   expect(Date.now() - start).toBeGreaterThan(59_500);
   expect(Date.now() - start).toBeLessThan(64_000);
   expect((await p.join(id).until((s) => s.states.length > 0)).mode).toBe("bot");
@@ -40,7 +40,7 @@ test.concurrent("asking too early does nothing, and a bot arrives by itself afte
 
 test.concurrent("a match everyone leaves is abandoned and earns nothing", async () => {
   const [host, friend] = await Promise.all([Player.guest("Quitter"), Player.guest("Leaver")]);
-  const { data: { id } } = await host.api("/api/challenges", { topic: "music" });
+  const { data: { id } } = await host.api("/api/challenges", { topic: "music-mix" });
   const seats = [host.join(id), friend.join(id)];
   for (const s of seats) s.strategy = () => null; // hold the first question open until both have left
   await Promise.all(seats.map((s) => s.until(() => s.last?.phase === "question")));

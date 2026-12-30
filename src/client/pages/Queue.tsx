@@ -8,7 +8,7 @@ import { Rehearsal } from "../Rehearsal";
 import { buzz, sfx } from "../sound";
 import { clock, MuteButton, randomAvatar, useElapsed } from "../ui";
 
-const TIPS = ["Answer right away and it's worth 20 points. Wait it out and it's worth 10.", "The last question counts double. No lead is safe.", "Challenge a friend from any topic and send them the link.", "Beat real players for full leaderboard points. Bots give a quarter.", "Your posters unlock as you earn XP, in any topic."];
+const TIPS = ["Answer right away and it's worth 20 points. Wait it out and it's worth 10.", "The last question is a bonus and counts double. No lead is safe.", "Challenge a friend from any pack and send them the link.", "Beat real players for full leaderboard points. Bots give a quarter.", "Your posters unlock as you earn XP, in any pack."];
 
 export function Queue({ topicId }: { topicId: string }) {
   const { me, topics } = useShared();

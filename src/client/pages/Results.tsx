@@ -59,7 +59,7 @@ export function Results({ view, online, rematch }: { view: MatchView; online: bo
             {!result.guest && <Earned value={result.points} label="Leaderboard points" />}
             {profile && profile.streak.wins > 1 && <p className="hot"><b><Icon name="flame" />{profile.streak.wins}</b><span>Wins in a row</span></p>}
           </div>
-          <LevelBar topicId={view.topicId} xp={result.totalXp} from={before} delay={BEAT.reward} />
+          <LevelBar topicId={view.topicId} category={topics.find((t) => t.id === view.topicId)?.category} xp={result.totalXp} from={before} delay={BEAT.reward} />
           {xp !== null && <NextPoster xp={xp} />}
           {!result.guest && !result.points && <p className="quiet">You've reached today's leaderboard limit against {them.bot ? "bots" : them.nickname}. You still earn XP.</p>}
         </section>
@@ -71,7 +71,7 @@ export function Results({ view, online, rematch }: { view: MatchView; online: bo
         {again}
         <div>{view.mode !== "bot" && <button className="button plain" onClick={() => go(`/play/${view.topicId}`)}>New opponent</button>}<button className="button plain" onClick={() => go("/")}>Topics</button></div>
       </div>
-      {result && (level > levelFor(before) || poster) && <After ms={BEAT.unlock}><Unlocked topicId={view.topicId} level={level > levelFor(before) ? level : 0} from={levelFor(before)} poster={poster} /></After>}
+      {result && (level > levelFor(before) || poster) && <After ms={BEAT.unlock}><Unlocked topicId={view.topicId} category={topics.find((t) => t.id === view.topicId)?.category} level={level > levelFor(before) ? level : 0} from={levelFor(before)} poster={poster} /></After>}
     </main>
   );
 }
@@ -90,17 +90,17 @@ function Earned({ value, label }: { value: number; label: string }) {
 }
 
 /** A new level, a new poster for the collection, or both at once. */
-function Unlocked({ topicId, level, from, poster }: { topicId: string; level: number; from: number; poster?: (typeof COLLECTION)[number] }) {
+function Unlocked({ topicId, category, level, from, poster }: { topicId: string; category?: string; level: number; from: number; poster?: (typeof COLLECTION)[number] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(true);
   useEffect(() => { dialog.current?.showModal(); sfx.level(); buzz([30, 40, 30, 40, 90]); burst(dialog.current, 50); }, []);
   if (!open) return null;
-  const title = titleFor(topicId, level);
+  const title = titleFor(topicId, level, category);
   return (
     <dialog ref={dialog} className="unlocked" onClose={() => setOpen(false)}>
       {poster ? <Print name={poster.name} live /> : <span className="badge" aria-hidden><Icon name="crown" />{level}</span>}
       {level > 0 && <h2>Level {level}</h2>}
-      {level > 0 && title !== titleFor(topicId, from) && <p>New title: <b>{title}</b></p>}
+      {level > 0 && title !== titleFor(topicId, from, category) && <p>New title: <b>{title}</b></p>}
       {poster && <p>{level > 0 ? "You also unlocked a poster:" : "New poster unlocked:"} <b>{poster.title}</b>.</p>}
       <button className="button" onClick={() => dialog.current!.close()}>Keep going</button>
     </dialog>

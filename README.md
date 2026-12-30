@@ -1,6 +1,6 @@
-# CineBattle (working title)
+# KollyQuiz
 
-A mobile-first, two-player live quiz. Seven questions, ten seconds each, faster answers score more. See [SPEC.md](SPEC.md) for the rules and decisions.
+A mobile-first, two-player live quiz. Pick Movies or Music, then a pack such as Kollywood Mix or Vada Chennai. Seven questions, ten seconds each, faster answers score more. The last round is a bonus question and counts double.
 
 Runs on Cloudflare's free plan: Workers, Durable Objects for matchmaking and live matches, and D1 for the database. The pages are React and Vite.
 
@@ -38,7 +38,7 @@ npm run test:e2e    # real matches against the running dev server, about a minut
 4. `npm run deploy`. The game now works for guests. The steps below add sign-in, leaderboards and the admin panel.
 5. In Google Cloud, create an OAuth client (web application) with the redirect address `https://<your-site>/api/auth/google/callback`.
 6. Run `npx wrangler secret put` for each of `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAILS` (comma-separated Google addresses of the owners, who can add more admins inside the game). Don't set `DEV_LOGIN`.
-7. Sign in and open `/admin` to review, add or import questions. A topic opens once it has 7 approved questions.
+7. Sign in and open `/admin` to add a pack, then review, add or import questions. A pack opens once it has 7 approved questions. Mark a few as bonus so the last round can use them.
 
 ## Where things are
 

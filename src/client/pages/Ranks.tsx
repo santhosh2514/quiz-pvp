@@ -9,7 +9,7 @@ import { Nav } from "../ui";
 export function Ranks({ board }: { board: string }) {
   const { me, topics } = useShared();
   const { data, error } = useLoad<Board>(`/leaderboard/${board}`);
-  const boards = [{ id: "overall", name: "Overall" }, ...topics.filter((t) => t.id !== "random")];
+  const boards = [{ id: "overall", name: "Overall" }, ...topics];
   const days = data ? Math.ceil((data.endsAt - Date.now()) / 86_400_000) : 0;
   const outside = data?.me && !data.rows.some((r) => r.you);
   const podium = data && data.rows.length >= 3 ? [data.rows[1], data.rows[0], data.rows[2]] : [];

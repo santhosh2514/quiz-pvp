@@ -34,7 +34,7 @@ const EMBLEMS: Record<string, ReactNode> = {
   cricket: <><g fill="#f4e6c6"><rect x="18" y="44" width="9" height="62" rx="4" /><rect x="35" y="44" width="9" height="62" rx="4" /><rect x="52" y="44" width="9" height="62" rx="4" /><rect x="16" y="36" width="47" height="9" rx="4" /></g><path fill="#d9a55a" d="M100 10L110 19L99 32L104 39L64 90Q54 96 47 89T47 73L88 28L93 32Z" /><circle cx="92" cy="86" r="17" fill="#c4412d" /><path fill="none" strokeDasharray="4 4" stroke="#f4e6c6" d="M80 78Q92 84 101 97" /></>,
   random: <><path fill="#f4e6c6" d="M60 12L104 34V84L60 108L16 84V34Z" /><path fill="#f0b323" d="M60 12L104 34L60 58L16 34Z" /><path fill="#d0703a" d="M104 34V84L60 108V58Z" /><g fill={INK} stroke="none"><ellipse cx="60" cy="34" rx="8" ry="5" /><circle cx="29" cy="56" r="5" /><circle cx="47" cy="84" r="5" /><circle cx="38" cy="70" r="5" /><circle cx="74" cy="84" r="5" /><circle cx="90" cy="56" r="5" /></g></>,
 };
-export const Emblem = ({ id }: { id: string }) => <svg className="emblem" viewBox="4 2 112 112" aria-hidden><g stroke={INK} strokeWidth="4" strokeLinejoin="round">{EMBLEMS[id] ?? EMBLEMS.random}</g></svg>;
+export const Emblem = ({ id }: { id: string }) => <svg className="emblem" viewBox="4 2 112 112" aria-hidden><g stroke={INK} strokeWidth="4" strokeLinejoin="round">{EMBLEMS[id] ?? (id.includes("music") || id === "roja" ? EMBLEMS.music : id === "cricket" ? EMBLEMS.cricket : EMBLEMS.movies)}</g></svg>;
 
 const ICONS = {
   bolt: "M14 1L3 14h7l-2 9 12-14h-7z",
